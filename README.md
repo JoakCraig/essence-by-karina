@@ -1,0 +1,64 @@
+# ESSENCE by Karina — Catálogo web
+
+Catálogo y lista de precios de cosmética natural. Sitio estático (HTML + CSS + JS, sin dependencias ni compilación).
+
+> ⚠️ **Los productos y precios cargados son de ejemplo.** Reemplazarlos por los de la lista oficial en `data/productos.json` (o en la planilla).
+
+## Ver el sitio
+
+Hace falta un servidor local (abrir `index.html` con doble clic no permite leer el JSON):
+
+```bash
+npx serve .            # o bien:
+python -m http.server 8000
+```
+
+y abrir http://localhost:8000 (o el puerto que indique `serve`).
+
+Para publicarlo, sirve cualquier hosting estático: GitHub Pages, Netlify, Vercel, Cloudflare Pages.
+
+## Estructura
+
+```
+index.html                       Página
+css/styles.css                   Estilos (incluye versión para imprimir / PDF)
+js/config.js                     Fuente de datos, WhatsApp, moneda
+js/app.js                        Lógica: render, buscador, filtros, pedido con descuento
+data/productos.json              Datos: negocio, promoción, categorías y productos
+data/plantilla-google-sheets.csv Mismos productos, listos para importar a Sheets/Excel
+img/logo.svg                     Isotipo
+```
+
+## Actualizar precios
+
+### Opción A — editar el JSON
+En `data/productos.json`, cada producto tiene:
+
+| campo | ejemplo | notas |
+|---|---|---|
+| `categoria` | `"jabones"` | `id` de una categoría de la lista `categorias` |
+| `nombre` | `"Jabón de Lavanda"` | |
+| `descripcion` | `"Relajante y aromático."` | opcional |
+| `presentacion` | `"100 g"` | opcional |
+| `precio` | `2800` | número sin `$` ni puntos; `null` muestra "Consultar" |
+| `disponible` | `true` | `false` muestra "Sin stock" |
+| `destacado` | `false` | `true` muestra la etiqueta "Favorito" |
+
+También se editan ahí la promoción (`promocion.porcentaje`, `promocion.minimoProductos`), la fecha de actualización, WhatsApp e Instagram.
+
+### Opción B — Google Sheets (recomendado para Karina)
+1. Crear una hoja nueva → *Archivo → Importar* → subir `data/plantilla-google-sheets.csv`.
+2. *Archivo → Compartir → Publicar en la web* → elegir la hoja → formato **CSV** → Publicar.
+3. Copiar el enlace y pegarlo en `SHEET_CSV_URL` dentro de `js/config.js`.
+
+Desde ahí, cualquier cambio en la planilla se ve en el sitio (Google tarda unos minutos en refrescar el CSV publicado). Columnas: `categoria, nombre, descripcion, presentacion, precio, disponible, destacado`. La categoría se escribe con su nombre ("Línea Premium"); si se escribe una nueva, se crea sola. `disponible`/`destacado` aceptan `si`/`no`. Si la planilla no responde, el sitio usa `productos.json` como respaldo.
+
+### Opción C — Excel
+Guardar como **CSV UTF-8** con las mismas columnas, subirlo como `data/productos.csv` y poner `SHEET_CSV_URL: "data/productos.csv"`.
+
+## Funciones
+- Categorías: Aguas Florales, Cremas Hidratantes, Arcillas, Limpieza Facial, Aromatizante, Línea Premium, Cuidado Capilar, Cuidado Infantil, Desodorantes, Jabones.
+- Buscador y filtro por categoría.
+- Aviso de 10% de descuento por 3 o más productos.
+- Armado de pedido: aplica el descuento solo y, si hay un número de WhatsApp configurado, envía el pedido con el detalle.
+- Versión para imprimir (Ctrl+P → Guardar como PDF) para compartir la lista de precios.

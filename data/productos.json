@@ -1,0 +1,77 @@
+{
+  "_nota": "DATOS DE EJEMPLO: reemplazar nombres y precios por los de la lista oficial. Precios en ARS, sin símbolos ni puntos (ej: 4500).",
+  "negocio": {
+    "nombre": "ESSENCE",
+    "subtitulo": "by Karina",
+    "lema": "Cosmética natural, hecha con amor",
+    "whatsapp": "",
+    "instagram": "",
+    "actualizado": "2026-12-08"
+  },
+  "promocion": {
+    "activa": true,
+    "minimoProductos": 3,
+    "porcentaje": 10,
+    "texto": "10% de descuento llevando 3 o más productos"
+  },
+  "categorias": [
+    { "id": "aguas-florales", "nombre": "Aguas Florales", "descripcion": "Hidrolatos puros para tonificar y refrescar la piel." },
+    { "id": "cremas-hidratantes", "nombre": "Cremas Hidratantes", "descripcion": "Nutrición profunda con mantecas y aceites vegetales." },
+    { "id": "arcillas", "nombre": "Arcillas", "descripcion": "Mascarillas minerales para purificar y equilibrar." },
+    { "id": "limpieza-facial", "nombre": "Limpieza Facial", "descripcion": "El primer paso de una rutina consciente." },
+    { "id": "aromatizante", "nombre": "Aromatizante", "descripcion": "Aromas naturales para tus espacios." },
+    { "id": "linea-premium", "nombre": "Línea Premium", "descripcion": "Activos concentrados para un cuidado intensivo." },
+    { "id": "cuidado-capilar", "nombre": "Cuidado Capilar", "descripcion": "Fórmulas suaves, sin sulfatos ni siliconas." },
+    { "id": "cuidado-infantil", "nombre": "Cuidado Infantil", "descripcion": "Delicadeza para la piel más sensible." },
+    { "id": "desodorantes", "nombre": "Desodorantes", "descripcion": "Protección natural, sin aluminio." },
+    { "id": "jabones", "nombre": "Jabones", "descripcion": "Jabones artesanales de proceso en frío." }
+  ],
+  "productos": [
+    { "id": "agua-rosas", "categoria": "aguas-florales", "nombre": "Agua de Rosas", "descripcion": "Tonifica e hidrata. Ideal pieles maduras.", "presentacion": "120 ml", "precio": 4500, "disponible": true, "destacado": true },
+    { "id": "agua-lavanda", "categoria": "aguas-florales", "nombre": "Agua de Lavanda", "descripcion": "Calmante y equilibrante.", "presentacion": "120 ml", "precio": 4500, "disponible": true, "destacado": false },
+    { "id": "agua-manzanilla", "categoria": "aguas-florales", "nombre": "Agua de Manzanilla", "descripcion": "Suaviza pieles sensibles.", "presentacion": "120 ml", "precio": 4500, "disponible": true, "destacado": false },
+    { "id": "agua-azahar", "categoria": "aguas-florales", "nombre": "Agua de Azahar", "descripcion": "Refrescante y luminosa.", "presentacion": "120 ml", "precio": 4800, "disponible": true, "destacado": false },
+
+    { "id": "crema-aloe", "categoria": "cremas-hidratantes", "nombre": "Crema Facial Aloe Vera", "descripcion": "Hidratación ligera para uso diario.", "presentacion": "60 g", "precio": 6800, "disponible": true, "destacado": false },
+    { "id": "crema-calendula", "categoria": "cremas-hidratantes", "nombre": "Crema de Caléndula", "descripcion": "Regeneradora y calmante.", "presentacion": "60 g", "precio": 6800, "disponible": true, "destacado": false },
+    { "id": "crema-karite", "categoria": "cremas-hidratantes", "nombre": "Crema Corporal de Karité", "descripcion": "Nutrición intensa para todo el cuerpo.", "presentacion": "200 g", "precio": 8500, "disponible": true, "destacado": true },
+    { "id": "crema-manos", "categoria": "cremas-hidratantes", "nombre": "Crema de Manos Avena", "descripcion": "Protege y suaviza manos secas.", "presentacion": "50 g", "precio": 4200, "disponible": true, "destacado": false },
+
+    { "id": "arcilla-verde", "categoria": "arcillas", "nombre": "Arcilla Verde", "descripcion": "Pieles grasas y mixtas.", "presentacion": "100 g", "precio": 3500, "disponible": true, "destacado": false },
+    { "id": "arcilla-blanca", "categoria": "arcillas", "nombre": "Arcilla Blanca", "descripcion": "Pieles secas y sensibles.", "presentacion": "100 g", "precio": 3500, "disponible": true, "destacado": false },
+    { "id": "arcilla-rosa", "categoria": "arcillas", "nombre": "Arcilla Rosa", "descripcion": "Ilumina y revitaliza.", "presentacion": "100 g", "precio": 3800, "disponible": true, "destacado": false },
+
+    { "id": "gel-limpiador", "categoria": "limpieza-facial", "nombre": "Gel Limpiador Facial", "descripcion": "Limpieza suave sin resecar.", "presentacion": "150 ml", "precio": 5200, "disponible": true, "destacado": false },
+    { "id": "agua-micelar", "categoria": "limpieza-facial", "nombre": "Agua Micelar", "descripcion": "Desmaquilla y limpia en un paso.", "presentacion": "200 ml", "precio": 5500, "disponible": true, "destacado": false },
+    { "id": "tonico-facial", "categoria": "limpieza-facial", "nombre": "Tónico Facial", "descripcion": "Cierra poros y equilibra el pH.", "presentacion": "150 ml", "precio": 4900, "disponible": true, "destacado": false },
+    { "id": "exfoliante-facial", "categoria": "limpieza-facial", "nombre": "Exfoliante Facial", "descripcion": "Renueva con micropartículas naturales.", "presentacion": "100 g", "precio": 5000, "disponible": true, "destacado": false },
+
+    { "id": "bruma-lavanda", "categoria": "aromatizante", "nombre": "Bruma Ambiental Lavanda", "descripcion": "Relajante para ambientes y almohadas.", "presentacion": "250 ml", "precio": 5800, "disponible": true, "destacado": false },
+    { "id": "aromatizante-textil", "categoria": "aromatizante", "nombre": "Aromatizante Textil", "descripcion": "Perfuma ropa y cortinas.", "presentacion": "250 ml", "precio": 5800, "disponible": true, "destacado": false },
+    { "id": "difusor-varillas", "categoria": "aromatizante", "nombre": "Difusor de Varillas", "descripcion": "Aroma constante durante semanas.", "presentacion": "100 ml", "precio": 7500, "disponible": true, "destacado": false },
+
+    { "id": "serum-hialuronico", "categoria": "linea-premium", "nombre": "Sérum Ácido Hialurónico", "descripcion": "Hidratación profunda y efecto relleno.", "presentacion": "30 ml", "precio": 12500, "disponible": true, "destacado": true },
+    { "id": "aceite-rosa-mosqueta", "categoria": "linea-premium", "nombre": "Aceite de Rosa Mosqueta", "descripcion": "Regenerador de cicatrices y manchas.", "presentacion": "30 ml", "precio": 9800, "disponible": true, "destacado": false },
+    { "id": "contorno-ojos", "categoria": "linea-premium", "nombre": "Contorno de Ojos", "descripcion": "Reduce ojeras y líneas de expresión.", "presentacion": "15 g", "precio": 10500, "disponible": true, "destacado": false },
+    { "id": "crema-noche", "categoria": "linea-premium", "nombre": "Crema de Noche Regeneradora", "descripcion": "Repara la piel mientras descansás.", "presentacion": "50 g", "precio": 13900, "disponible": true, "destacado": false },
+
+    { "id": "shampoo-solido", "categoria": "cuidado-capilar", "nombre": "Shampoo Sólido", "descripcion": "Rinde como 3 botellas de shampoo.", "presentacion": "80 g", "precio": 6200, "disponible": true, "destacado": false },
+    { "id": "acondicionador-solido", "categoria": "cuidado-capilar", "nombre": "Acondicionador Sólido", "descripcion": "Desenreda y aporta brillo.", "presentacion": "80 g", "precio": 6200, "disponible": true, "destacado": false },
+    { "id": "aceite-capilar", "categoria": "cuidado-capilar", "nombre": "Aceite Capilar", "descripcion": "Puntas nutridas, sin frizz.", "presentacion": "30 ml", "precio": 5900, "disponible": true, "destacado": false },
+    { "id": "mascarilla-capilar", "categoria": "cuidado-capilar", "nombre": "Mascarilla Capilar", "descripcion": "Tratamiento intensivo semanal.", "presentacion": "200 g", "precio": 7200, "disponible": true, "destacado": false },
+
+    { "id": "crema-cola-bebe", "categoria": "cuidado-infantil", "nombre": "Crema para Cola de Bebé", "descripcion": "Protege y calma la zona del pañal.", "presentacion": "60 g", "precio": 4800, "disponible": true, "destacado": false },
+    { "id": "aceite-masajes-bebe", "categoria": "cuidado-infantil", "nombre": "Aceite de Masajes", "descripcion": "Con caléndula y almendras.", "presentacion": "100 ml", "precio": 5200, "disponible": true, "destacado": false },
+    { "id": "shampoo-suave", "categoria": "cuidado-infantil", "nombre": "Shampoo Suave", "descripcion": "No irrita los ojos.", "presentacion": "200 ml", "precio": 5500, "disponible": true, "destacado": false },
+
+    { "id": "desodorante-crema", "categoria": "desodorantes", "nombre": "Desodorante en Crema", "descripcion": "Con bicarbonato y aceite de coco.", "presentacion": "50 g", "precio": 4600, "disponible": true, "destacado": false },
+    { "id": "desodorante-barra", "categoria": "desodorantes", "nombre": "Desodorante en Barra", "descripcion": "Práctico y duradero.", "presentacion": "60 g", "precio": 4900, "disponible": true, "destacado": false },
+    { "id": "desodorante-rollon", "categoria": "desodorantes", "nombre": "Desodorante Roll-on", "descripcion": "Fresco, con piedra de alumbre.", "presentacion": "60 ml", "precio": 4900, "disponible": true, "destacado": false },
+
+    { "id": "jabon-avena-miel", "categoria": "jabones", "nombre": "Jabón de Avena y Miel", "descripcion": "Exfoliación suave y nutritiva.", "presentacion": "100 g", "precio": 2800, "disponible": true, "destacado": false },
+    { "id": "jabon-carbon", "categoria": "jabones", "nombre": "Jabón de Carbón Activado", "descripcion": "Purifica pieles grasas.", "presentacion": "100 g", "precio": 2800, "disponible": true, "destacado": false },
+    { "id": "jabon-lavanda", "categoria": "jabones", "nombre": "Jabón de Lavanda", "descripcion": "Relajante y aromático.", "presentacion": "100 g", "precio": 2800, "disponible": true, "destacado": false },
+    { "id": "jabon-rosa-mosqueta", "categoria": "jabones", "nombre": "Jabón de Rosa Mosqueta", "descripcion": "Regenerador para rostro y cuerpo.", "presentacion": "100 g", "precio": 3200, "disponible": true, "destacado": false },
+    { "id": "jabon-glicerina", "categoria": "jabones", "nombre": "Jabón de Glicerina", "descripcion": "Neutro, para toda la familia.", "presentacion": "100 g", "precio": 2500, "disponible": false, "destacado": false }
+  ]
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#6b7f5e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="32" cy="32" r="29" stroke="#c9a96e" stroke-width="1.5"/>
+  <path d="M32 50V18"/>
+  <path d="M32 26c-6-1-10-5-11-11 6 0 10 4 11 11z" fill="#a8b89a" fill-opacity=".35"/>
+  <path d="M32 34c6-1 10-5 11-11-6 0-10 4-11 11z" fill="#a8b89a" fill-opacity=".35"/>
+  <path d="M32 42c-6-1-10-5-11-11 6 0 10 4 11 11z" fill="#a8b89a" fill-opacity=".35"/>
+</svg>

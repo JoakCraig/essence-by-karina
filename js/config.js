@@ -1,0 +1,22 @@
+/**
+ * Configuración del catálogo ESSENCE by Karina.
+ *
+ * FUENTE DE DATOS
+ * - Por defecto se lee data/productos.json.
+ * - Para usar Google Sheets: importar data/plantilla-google-sheets.csv en una hoja,
+ *   luego Archivo → Compartir → Publicar en la web → (hoja) → "Valores separados por comas (.csv)"
+ *   y pegar el enlace en SHEET_CSV_URL. Si la hoja falla, se usa el JSON como respaldo.
+ * - Excel: guardar la planilla como CSV (UTF-8) con las mismas columnas y apuntar
+ *   SHEET_CSV_URL a ese archivo (ej: "data/productos.csv").
+ */
+window.ESSENCE_CONFIG = {
+  JSON_URL: "data/productos.json",
+  SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRZaSLPabGK9LXWhlxF8g2VmQUeFB-5vyb6dJa2CP-4jVjAVTzQSB3IbynfYvPDokOyof0csUdT8U5_/pub?gid=1166819488&single=true&output=csv",
+
+  // Número de WhatsApp con código de país, sin + ni espacios (ej: "5493511234567").
+  // Si está vacío, se usa el de productos.json; si ambos están vacíos, se oculta el botón de pedido.
+  WHATSAPP: "",
+
+  MONEDA: "ARS",
+  LOCALE: "es-AR",
+};
