@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500&family=Pinyon+Script&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css?v=3" />
 </head>
 <body>
   <header class="hero">
@@ -33,12 +33,30 @@
     </div>
   </aside>
 
+  <!-- Ícono de carrito reutilizable -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-carrito" viewBox="0 0 24 24">
+      <path d="M2.5 3.5h2.2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1l1.8-7.3H6" />
+      <circle cx="9.5" cy="19.8" r="1.4" />
+      <circle cx="17" cy="19.8" r="1.4" />
+    </symbol>
+  </svg>
+
   <div class="barra" id="barra">
     <div class="barra-inner">
-      <label class="buscador">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input type="search" id="buscar" placeholder="Buscar productos…" autocomplete="off" aria-label="Buscar productos" />
-      </label>
+      <div class="barra-fila">
+        <label class="buscador">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="buscar" placeholder="Buscar productos…" autocomplete="off" aria-label="Buscar productos" />
+        </label>
+        <button class="btn-ver-carrito" data-abrir-carrito aria-label="Ver carrito">
+          <span class="icono-carrito">
+            <svg aria-hidden="true"><use href="#i-carrito" /></svg>
+            <span class="burbuja" data-contador hidden>0</span>
+          </span>
+          <span class="btn-ver-carrito-texto">Ver carrito</span>
+        </button>
+      </div>
       <nav class="nav-categorias" id="nav-categorias" aria-label="Categorías"></nav>
     </div>
   </div>
@@ -60,26 +78,42 @@
   </footer>
 
   <!-- Pedido -->
-  <button class="btn-carrito" id="btn-carrito" aria-label="Ver pedido">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
-    <span id="carrito-contador">0</span>
+  <!-- Botón flotante: siempre visible -->
+  <button class="btn-carrito" id="btn-carrito" data-abrir-carrito aria-label="Ver carrito">
+    <span class="icono-carrito">
+      <svg aria-hidden="true"><use href="#i-carrito" /></svg>
+      <span class="burbuja" data-contador hidden>0</span>
+    </span>
+    <span class="btn-carrito-texto">
+      <strong>Ver carrito</strong>
+      <small id="carrito-resumen">Vacío</small>
+    </span>
   </button>
 
+  <!-- Aviso al agregar un producto -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-check" aria-hidden="true">✓</span>
+    <span class="toast-texto" id="toast-texto"></span>
+    <button class="toast-btn" data-abrir-carrito>Ver carrito</button>
+  </div>
+
   <div class="carrito-fondo" data-cerrar-carrito></div>
-  <aside class="carrito" id="carrito" aria-hidden="true" aria-label="Tu pedido">
+  <aside class="carrito" id="carrito" aria-hidden="true" aria-label="Tu carrito">
     <header>
-      <h2>Tu pedido</h2>
+      <h2><svg class="carrito-titulo-icono" aria-hidden="true"><use href="#i-carrito" /></svg> Tu carrito</h2>
       <button class="cerrar" data-cerrar-carrito aria-label="Cerrar">×</button>
     </header>
     <ul class="carrito-items" id="carrito-items"></ul>
     <div class="carrito-totales" id="carrito-totales"></div>
     <div class="carrito-acciones">
       <button class="btn-primario" id="btn-whatsapp" hidden>Enviar pedido por WhatsApp</button>
-      <button class="btn-texto" id="btn-vaciar">Vaciar pedido</button>
+      <button class="btn-secundario" data-cerrar-carrito>Seguir comprando</button>
+      <button class="btn-texto" id="btn-vaciar">Vaciar carrito</button>
     </div>
   </aside>
 
-  <script src="js/config.js"></script>
-  <script src="js/app.js"></script>
+  <!-- Al cambiar CSS/JS, subir el número de ?v= para que los celulares no usen la versión vieja en caché. -->
+  <script src="js/config.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
 </body>
 </html>

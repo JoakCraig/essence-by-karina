@@ -80,14 +80,28 @@
 
     if (CFG.SHEET_CSV_URL) {
       try {
-        const r = await fetch(CFG.SHEET_CSV_URL, { cache: "no-cache" });
+        const r = await fetch(urlCSV(CFG.SHEET_CSV_URL), { cache: "no-cache" });
         if (!r.ok) throw new Error(r.status);
-        data.productos = filasAProductos(parseCSV(await r.text()), data.categorias);
+        const texto = await r.text();
+        if (/^\s*</.test(texto)) throw new Error("La planilla devolvió HTML: ¿está compartida como 'Cualquier persona con el enlace'?");
+        data.productos = filasAProductos(parseCSV(texto), data.categorias);
       } catch (e) {
         console.warn("No se pudo leer la planilla; se usa productos.json", e);
       }
     }
     return data;
+  }
+
+  /**
+   * Acepta cualquier enlace de Google Sheets (el de "editar" que se copia del navegador,
+   * o el de "Publicar en la web") y lo convierte en uno que devuelve CSV.
+   * El de editar requiere que la hoja esté compartida como "Cualquier persona con el enlace: Lector".
+   */
+  function urlCSV(url) {
+    const m = url.match(/docs\.google\.com\/spreadsheets\/d\/([\w-]+)/);
+    if (!m || m[1] === "e" || /output=csv|format=csv|tqx=out:csv/.test(url)) return url;
+    const gid = (url.match(/[#&?]gid=(\d+)/) || [])[1];
+    return `https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:csv${gid ? `&gid=${gid}` : ""}`;
   }
 
   function filasAProductos(filas, categorias) {
@@ -118,18 +132,61 @@
       });
   }
 
-  /** "jabon.jpg" → img/productos/jabon.jpg; un enlace completo (https://…) se usa tal cual. */
-  const urlImagen = (v) => {
-    v = String(v || "").trim();
-    if (!v) return "";
-    if (/^(https?:)?\/\//i.test(v) || v.includes("/")) return driveDirecto(v);
-    return (CFG.CARPETA_IMAGENES || "img/productos/") + v;
-  };
-  // Enlace de "compartir" de Google Drive → enlace directo a la imagen.
-  const driveDirecto = (u) => {
-    const m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?.*id=)([\w-]+)/);
-    return m ? `https://lh3.googleusercontent.com/d/${m[1]}=w600` : u;
-  };
+  /**
+   * Devuelve una lista de URLs candidatas para la foto de un producto, en orden de preferencia.
+   * Si una falla, el navegador prueba la siguiente (ver manejador de "error" en eventos()).
+   *
+   * Corrige los problemas típicos que hacen que una foto se vea en la PC pero no en el celular:
+   * - Rutas de Windows ("C:\Users\...\agua.jpg", "img\productos\agua.jpg", "file:///..."): en la PC
+   *   apuntan al disco local, en el celular no existen. Se usa solo el nombre del archivo.
+   * - Mayúsculas/minúsculas: Windows no las distingue, pero GitHub Pages sí ("Agua.JPG" ≠ "agua.jpg").
+   * - Extensión distinta u omitida (.jpg/.jpeg/.png/.webp).
+   * - Rutas que empiezan con "/": en GitHub Pages el sitio vive en /essence-by-karina/, no en la raíz.
+   * - Enlaces http:// (bloqueados en un sitio https) y enlaces de "compartir" de Google Drive.
+   * - Espacios, tildes y ñ en el nombre del archivo.
+   */
+  function candidatosImagen(valor) {
+    let v = String(valor || "").trim().replace(/^["']+|["']+$/g, "").replace(/\\/g, "/");
+    if (!v) return [];
+
+    if (/^http:\/\//i.test(v)) v = "https://" + v.slice(7);
+    if (/^(https?:)?\/\//i.test(v)) {
+      const id = (v.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=|thumbnail\?(?:.*&)?id=)([\w-]+)/) || [])[1];
+      if (!id) return [v];
+      return [
+        `https://lh3.googleusercontent.com/d/${id}=w800`,
+        `https://drive.google.com/thumbnail?id=${id}&sz=w800`,
+      ];
+    }
+
+    const carpeta = (CFG.CARPETA_IMAGENES || "img/productos/").replace(/\/?$/, "/");
+    const esRutaLocal = /^file:/i.test(v) || /^[a-z]:\//i.test(v);
+    v = v.replace(/^(\.\/|\/)+/, "");
+    // Ruta absoluta del disco o que ya incluye la carpeta de fotos → nos quedamos con el nombre.
+    const ruta = esRutaLocal || v.toLowerCase().startsWith(carpeta.toLowerCase()) || !v.includes("/")
+      ? carpeta + v.split("/").pop()
+      : v;
+
+    const corte = ruta.lastIndexOf("/") + 1;
+    const dir = ruta.slice(0, corte);
+    const archivo = ruta.slice(corte);
+    const punto = archivo.lastIndexOf(".");
+    const tieneExt = punto > 0 && /^(jpe?g|png|webp|gif|avif|svg)$/i.test(archivo.slice(punto + 1));
+    const base = tieneExt ? archivo.slice(0, punto) : archivo;
+    const ext = tieneExt ? archivo.slice(punto + 1) : "";
+
+    const nombres = [];
+    if (tieneExt) nombres.push(archivo, `${base}.${ext.toLowerCase()}`, archivo.toLowerCase(), `${base}.${ext.toUpperCase()}`);
+    for (const e of ["jpg", "jpeg", "png", "webp"]) nombres.push(`${base.toLowerCase()}.${e}`);
+    if (!tieneExt) nombres.push(`${base}.jpg`, `${base}.JPG`);
+
+    const codificar = (s) => s.split("/").map((seg) => {
+      try { seg = decodeURIComponent(seg); } catch { /* ya estaba sin codificar */ }
+      return encodeURIComponent(seg.normalize("NFC"));
+    }).join("/");
+
+    return [...new Set(nombres)].map((n) => codificar(dir + n));
+  }
 
   /* ---------- Render ---------- */
 
@@ -199,6 +256,13 @@
     $("#contador").textContent = `${total} producto${total === 1 ? "" : "s"}`;
   }
 
+  function imagenHTML(p) {
+    const [primera, ...resto] = candidatosImagen(p.imagen);
+    if (!primera) return "";
+    return `<img class="producto-img" src="${esc(primera)}" data-alternativas="${esc(resto.join("|"))}"
+      alt="${esc(p.nombre)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />`;
+  }
+
   function tarjeta(p) {
     const cant = state.carrito[p.id] || 0;
     const puedePedir = p.disponible && typeof p.precio === "number";
@@ -206,7 +270,7 @@
       <li class="producto ${p.disponible ? "" : "agotado"} ${p.destacado ? "destacado" : ""}">
         ${p.destacado ? `<span class="badge">Favorito</span>` : ""}
         ${!p.disponible ? `<span class="badge badge-gris">Sin stock</span>` : ""}
-        ${p.imagen ? `<img class="producto-img" src="${esc(urlImagen(p.imagen))}" alt="${esc(p.nombre)}" loading="lazy" onerror="this.remove()" />` : ""}
+        ${imagenHTML(p)}
         <div class="producto-info">
           <h3>${esc(p.nombre)}</h3>
           ${p.descripcion ? `<p class="desc">${esc(p.descripcion)}</p>` : ""}
@@ -266,8 +330,23 @@
   function renderCarrito() {
     const t = calcularTotales();
     const promo = state.data.promocion;
-    $("#carrito-contador").textContent = t.unidades;
-    $("#btn-carrito").classList.toggle("visible", t.unidades > 0);
+    $$("[data-contador]").forEach((el) => {
+      const antes = el.textContent;
+      el.textContent = t.unidades > 99 ? "99+" : t.unidades;
+      el.hidden = t.unidades === 0;
+      if (antes !== el.textContent && t.unidades > 0) {
+        el.classList.remove("salto");
+        void el.offsetWidth; // reinicia la animación
+        el.classList.add("salto");
+      }
+    });
+    $$("[data-abrir-carrito]").forEach((el) =>
+      el.setAttribute("aria-label", t.unidades ? `Ver carrito (${t.unidades} producto${t.unidades === 1 ? "" : "s"})` : "Ver carrito")
+    );
+    $("#carrito-resumen").textContent = t.unidades
+      ? `${t.unidades} producto${t.unidades === 1 ? "" : "s"} · ${precio(t.total)}`
+      : "Vacío";
+    $("#btn-carrito").classList.toggle("con-productos", t.unidades > 0);
 
     $("#carrito-items").innerHTML = t.items.length
       ? t.items
@@ -286,7 +365,10 @@
         </li>`
           )
           .join("")
-      : `<li class="vacio">Todavía no agregaste productos.</li>`;
+      : `<li class="vacio">
+           <svg class="vacio-icono" aria-hidden="true"><use href="#i-carrito" /></svg>
+           Tu carrito está vacío.<br><small>Tocá “Agregar” en los productos que te gusten.</small>
+         </li>`;
 
     let aviso = "";
     if (promo?.activa && t.unidades > 0) {
@@ -323,11 +405,44 @@
   function abrirCarrito(abrir) {
     document.body.classList.toggle("carrito-abierto", abrir);
     $("#carrito").setAttribute("aria-hidden", String(!abrir));
+    if (abrir) ocultarToast();
+  }
+
+  let toastTimer;
+  function mostrarToast(id) {
+    const p = state.data.productos.find((x) => x.id === id);
+    if (!p) return;
+    $("#toast-texto").textContent = `Agregaste ${p.nombre}`;
+    $("#toast").classList.add("visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(ocultarToast, 3500);
+  }
+  function ocultarToast() {
+    clearTimeout(toastTimer);
+    $("#toast").classList.remove("visible");
   }
 
   /* ---------- Eventos ---------- */
 
   function eventos() {
+    // Si una foto no carga, probar la siguiente URL candidata; si no queda ninguna, ocultarla.
+    document.addEventListener(
+      "error",
+      (e) => {
+        const img = e.target;
+        if (!(img instanceof HTMLImageElement) || !img.classList.contains("producto-img")) return;
+        const [siguiente, ...resto] = (img.dataset.alternativas || "").split("|").filter(Boolean);
+        if (siguiente) {
+          img.dataset.alternativas = resto.join("|");
+          img.src = siguiente;
+        } else {
+          console.warn("Foto no encontrada:", img.alt, img.currentSrc || img.src);
+          img.remove();
+        }
+      },
+      true
+    );
+
     $("#nav-categorias").addEventListener("click", (e) => {
       const b = e.target.closest("[data-cat]");
       if (!b) return;
@@ -347,10 +462,14 @@
       const b = e.target.closest("[data-acc]");
       if (!b) return;
       const id = b.dataset.id || b.closest("[data-id]")?.dataset.id;
-      if (id) cambiarCantidad(id, b.dataset.acc === "mas" ? 1 : -1);
+      if (!id) return;
+      const suma = b.dataset.acc === "mas";
+      const desdeCarrito = !!b.closest(".carrito"); // antes de re-renderizar (el botón se reemplaza)
+      cambiarCantidad(id, suma ? 1 : -1);
+      if (suma && !desdeCarrito) mostrarToast(id);
     });
 
-    $("#btn-carrito").addEventListener("click", () => abrirCarrito(true));
+    $$("[data-abrir-carrito]").forEach((el) => el.addEventListener("click", () => abrirCarrito(true)));
     $$("[data-cerrar-carrito]").forEach((el) => el.addEventListener("click", () => abrirCarrito(false)));
     $("#btn-vaciar").addEventListener("click", () => {
       state.carrito = {};

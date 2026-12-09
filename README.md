@@ -62,7 +62,13 @@ Cada producto puede tener una foto (columna `imagen` en la planilla, o campo `"i
 - **Archivo en la carpeta:** guardar la foto en `img/productos/` (ej: `agua-rosas.jpg`) y escribir solo el nombre del archivo en la columna `imagen`.
 - **Enlace:** pegar un enlace directo a la imagen (`https://…`). También sirve el enlace de "compartir" de Google Drive si la foto está compartida como "Cualquier persona con el enlace".
 
-Si la celda queda vacía, la tarjeta se muestra sin foto. Conviene usar fotos horizontales (4:3) y livianas (menos de 300 KB).
+Si la celda queda vacía, la tarjeta se muestra sin foto.
+
+**Para que las fotos se vean también en el celular:**
+- No pegar rutas de la PC (`C:\Users\...\foto.jpg`): solo existen en esa computadora. Basta el nombre del archivo, y el archivo tiene que estar subido a GitHub dentro de `img/productos/`.
+- Nombres en minúsculas, sin espacios ni tildes (`agua-rosas.jpg`). GitHub Pages distingue mayúsculas: `Agua.JPG` y `agua.jpg` son archivos distintos. El sitio igual prueba variantes, pero conviene no depender de eso.
+- Usar JPG, PNG o WEBP. Las fotos HEIC del iPhone no se ven en todos los navegadores: exportarlas como JPG.
+- Si la foto está en Drive, tiene que estar compartida como "Cualquier persona con el enlace". Conviene usar fotos horizontales (4:3) y livianas (menos de 300 KB).
 
 ## WhatsApp
 El botón "Enviar pedido" abre WhatsApp (sirve igual para WhatsApp Business) con el pedido ya escrito. Se activa poniendo el número en `WHATSAPP` dentro de `js/config.js`, con código de país y sin `+` ni espacios (ej: `5493511234567`).
