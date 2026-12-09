@@ -1,7 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#6b7f5e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <circle cx="32" cy="32" r="29" stroke="#c9a96e" stroke-width="1.5"/>
-  <path d="M32 50V18"/>
-  <path d="M32 26c-6-1-10-5-11-11 6 0 10 4 11 11z" fill="#a8b89a" fill-opacity=".35"/>
-  <path d="M32 34c6-1 10-5 11-11-6 0-10 4-11 11z" fill="#a8b89a" fill-opacity=".35"/>
-  <path d="M32 42c-6-1-10-5-11-11 6 0 10 4 11 11z" fill="#a8b89a" fill-opacity=".35"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 400 400">
+  <!-- Isotipo (flor sin texto) para el ícono de la pestaña. Logo completo: img/logo-essence.svg -->
+  <defs>
+    <radialGradient id="fondo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#d4e6f4"/>
+      <stop offset=".3" stop-color="#8cc2e8"/>
+      <stop offset=".58" stop-color="#0d95d3"/>
+      <stop offset=".76" stop-color="#0a82bd"/>
+      <stop offset="1" stop-color="#244e67"/>
+    </radialGradient>
+    <radialGradient id="flor" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#e6e6a0"/>
+      <stop offset=".25" stop-color="#c9dcd8"/>
+      <stop offset=".5" stop-color="#a9cde9"/>
+      <stop offset="1" stop-color="#3fa4dc"/>
+    </radialGradient>
+    <path id="p" d="M200 200C160 165 140 120 152 80 160 52 182 32 200 30 218 32 240 52 248 80 260 120 240 165 200 200Z"/>
+  </defs>
+  <circle cx="200" cy="200" r="196" fill="url(#fondo)"/>
+  <g fill="url(#flor)" stroke="#fff" stroke-width="9" stroke-linejoin="round">
+    <use href="#p" xlink:href="#p"/>
+    <use href="#p" xlink:href="#p" transform="rotate(60 200 200)"/>
+    <use href="#p" xlink:href="#p" transform="rotate(120 200 200)"/>
+    <use href="#p" xlink:href="#p" transform="rotate(180 200 200)"/>
+    <use href="#p" xlink:href="#p" transform="rotate(240 200 200)"/>
+    <use href="#p" xlink:href="#p" transform="rotate(300 200 200)"/>
+  </g>
+  <circle cx="200" cy="200" r="66" fill="url(#flor)"/>
+  <circle cx="200" cy="200" r="40" fill="#e8e7a2" opacity=".8"/>
+  <g stroke="#fff" stroke-width="5" stroke-linecap="round">
+    <path d="M200 200l-52-30M200 200l52-30M200 200l-52 30M200 200l52 30M200 200V140M200 200v60"/>
+  </g>
 </svg>

@@ -1,20 +1,21 @@
+/* Paleta tomada del logo (img/logo-essence.svg): azules y turquesa del círculo y la flor,
+   con el amarillo suave del centro como acento. Los nombres de variables se mantienen. */
 :root {
-  --crema: #f6f1ea;
-  --crema-2: #efe7dc;
-  --blanco: #fffdf9;
-  --salvia: #6b7f5e;
-  --salvia-claro: #a8b89a;
-  --salvia-osc: #4a5a40;
-  --dorado: #c9a96e;
-  --rosa: #d9b8a8;
-  --texto: #3b3a36;
-  --texto-suave: #7a766d;
-  --borde: #e4dacb;
+  --crema: #f3f8fb;
+  --crema-2: #e5f0f6;
+  --blanco: #ffffff;
+  --salvia: #3d8597;       /* turquesa del texto "essence" */
+  --salvia-claro: #9fcbe6; /* celeste de los pétalos */
+  --salvia-osc: #1f4e68;   /* azul profundo del borde del círculo */
+  --dorado: #b9a24e;       /* amarillo del centro de la flor, oscurecido para que se lea */
+  --rosa: #cfe6c9;
+  --texto: #263840;
+  --texto-suave: #63757f;
+  --borde: #d5e5ee;
   --serif: "Cormorant Garamond", Georgia, serif;
   --sans: "Jost", system-ui, sans-serif;
-  --script: "Pinyon Script", cursive;
   --radio: 18px;
-  --sombra: 0 10px 30px -12px rgba(74, 90, 64, 0.25);
+  --sombra: 0 10px 30px -12px rgba(31, 78, 104, 0.25);
 }
 
 * { box-sizing: border-box; }
@@ -32,22 +33,12 @@ button { font: inherit; cursor: pointer; }
 [hidden] { display: none !important; }
 
 /* ---------- Logo ---------- */
-.logo { margin: 0; font-weight: 400; line-height: 1; }
-.logo-essence {
-  display: block;
-  font-family: var(--serif);
-  font-weight: 500;
-  font-size: clamp(3rem, 10vw, 5.5rem);
-  letter-spacing: 0.28em;
-  margin-right: -0.28em;
-  color: var(--salvia-osc);
-}
-.logo-by {
-  display: block;
-  font-family: var(--script);
-  font-size: clamp(1.8rem, 5vw, 2.8rem);
-  color: var(--dorado);
-  margin-top: -0.15em;
+.logo { margin: 0; line-height: 0; }
+.logo-img {
+  width: clamp(180px, 42vw, 260px);
+  height: auto;
+  filter: drop-shadow(0 14px 28px rgba(31, 78, 104, 0.3));
+  animation: flotar 7s ease-in-out infinite;
 }
 
 /* ---------- Hero ---------- */
@@ -55,8 +46,8 @@ button { font: inherit; cursor: pointer; }
   text-align: center;
   padding: 72px 20px 56px;
   background:
-    radial-gradient(ellipse at 15% 0%, rgba(168, 184, 154, 0.35), transparent 55%),
-    radial-gradient(ellipse at 90% 100%, rgba(217, 184, 168, 0.35), transparent 50%),
+    radial-gradient(ellipse at 15% 0%, rgba(159, 203, 230, 0.4), transparent 55%),
+    radial-gradient(ellipse at 90% 100%, rgba(230, 230, 160, 0.3), transparent 50%),
     var(--crema);
   position: relative;
   overflow: hidden;
@@ -71,7 +62,6 @@ button { font: inherit; cursor: pointer; }
   transform: translateX(-50%);
   background: linear-gradient(90deg, transparent, var(--dorado), transparent);
 }
-.logo-icono { margin-bottom: 14px; animation: flotar 6s ease-in-out infinite; }
 .lema {
   font-family: var(--serif);
   font-style: italic;
@@ -125,7 +115,7 @@ button { font: inherit; cursor: pointer; }
   top: 0;
   z-index: 20;
   margin-top: 32px;
-  background: rgba(246, 241, 234, 0.88);
+  background: rgba(243, 248, 251, 0.88);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--borde);
@@ -151,7 +141,7 @@ button { font: inherit; cursor: pointer; }
   border-radius: 999px;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
-.buscador:focus-within { border-color: var(--salvia-claro); box-shadow: 0 0 0 4px rgba(168, 184, 154, 0.2); }
+.buscador:focus-within { border-color: var(--salvia-claro); box-shadow: 0 0 0 4px rgba(159, 203, 230, 0.3); }
 .buscador svg { width: 18px; height: 18px; fill: none; stroke: var(--texto-suave); stroke-width: 2; stroke-linecap: round; }
 .buscador input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; color: var(--texto); }
 .nav-categorias {
@@ -248,7 +238,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 8px 20px 80px; }
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--salvia);
-  background: rgba(168, 184, 154, 0.18);
+  background: rgba(159, 203, 230, 0.25);
   padding: 3px 10px;
   border-radius: 999px;
 }
@@ -306,8 +296,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 8px 20px 80px; }
   background: var(--crema-2);
   border-top: 1px solid var(--borde);
 }
-.pie-logo .logo-essence { display: inline; font-size: 2rem; letter-spacing: 0.25em; }
-.pie-logo .logo-by { display: inline; font-size: 1.7rem; }
+.pie-logo { display: block; width: 120px; height: auto; margin: 0 auto; }
 .pie-lema { font-size: 0.78rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--salvia); margin: 14px 0; }
 .pie-promo { font-family: var(--serif); font-style: italic; font-size: 1.15rem; color: var(--texto); }
 .pie a { color: var(--salvia-osc); }
@@ -376,10 +365,10 @@ main { max-width: 1180px; margin: 0 auto; padding: 8px 20px 80px; }
   background: var(--salvia-osc);
   color: var(--crema);
   text-align: left;
-  box-shadow: 0 12px 30px -8px rgba(74, 90, 64, 0.6);
+  box-shadow: 0 12px 30px -8px rgba(31, 78, 104, 0.6);
   transition: transform 0.2s, box-shadow 0.2s;
 }
-.btn-carrito:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -8px rgba(74, 90, 64, 0.7); }
+.btn-carrito:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -8px rgba(31, 78, 104, 0.7); }
 .btn-carrito .burbuja { box-shadow: 0 0 0 2px var(--salvia-osc); }
 .btn-carrito-texto { display: flex; flex-direction: column; line-height: 1.2; }
 .btn-carrito-texto strong { font-weight: 500; font-size: 0.95rem; letter-spacing: 0.02em; }
@@ -474,7 +463,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 8px 20px 80px; }
 .carrito-totales .desc { color: var(--salvia); font-weight: 500; }
 .carrito-totales .total { font-family: var(--serif); font-size: 1.5rem; font-weight: 600; color: var(--salvia-osc); margin-top: 6px; }
 .aviso { margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; background: rgba(201, 169, 110, 0.15); font-size: 0.88rem; text-align: center; }
-.aviso.ok { background: rgba(168, 184, 154, 0.3); color: var(--salvia-osc); font-weight: 500; }
+.aviso.ok { background: rgba(159, 203, 230, 0.35); color: var(--salvia-osc); font-weight: 500; }
 .carrito-acciones { display: grid; gap: 8px; padding: 16px 24px 24px; background: var(--crema); }
 .btn-primario { border: 0; border-radius: 999px; padding: 14px; background: var(--salvia-osc); color: var(--blanco); font-weight: 500; letter-spacing: 0.03em; }
 .btn-primario:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -511,6 +500,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 8px 20px 80px; }
   .barra, .btn-carrito, .toast, .carrito, .carrito-fondo, .btn-agregar, .cantidad, .contador { display: none !important; }
   body { background: #fff; }
   .hero { padding: 20px; }
+  .logo-img { width: 140px; filter: none; animation: none; }
   .promo { box-shadow: none; }
   .categoria { break-inside: avoid; animation: none; margin-top: 24px; }
   .productos { grid-template-columns: repeat(3, 1fr); gap: 8px; }

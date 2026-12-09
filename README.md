@@ -26,7 +26,9 @@ js/config.js                     Fuente de datos, WhatsApp, moneda
 js/app.js                        Lógica: render, buscador, filtros, pedido con descuento
 data/productos.json              Datos: negocio, promoción, categorías y productos
 data/plantilla-google-sheets.csv Mismos productos, listos para importar a Sheets/Excel
-img/logo.svg                     Isotipo
+img/logo-essence.svg             Logo completo (encabezado y pie)
+img/logo.svg                     Isotipo: solo la flor (ícono de la pestaña)
+adjuntos/input-logo_essence…pdf  Logo original en PDF (fuente de los SVG)
 ```
 
 ## Actualizar precios
