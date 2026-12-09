@@ -1,0 +1,3 @@
+Poné acá las fotos de los productos (JPG, PNG o WEBP; idealmente horizontales y de menos de 300 KB).
+Después escribí el nombre del archivo (ej: agua-rosas.jpg) en la columna "imagen" de la planilla
+o en el campo "imagen" del producto en data/productos.json.

@@ -56,6 +56,17 @@ Desde ahí, cualquier cambio en la planilla se ve en el sitio (Google tarda unos
 ### Opción C — Excel
 Guardar como **CSV UTF-8** con las mismas columnas, subirlo como `data/productos.csv` y poner `SHEET_CSV_URL: "data/productos.csv"`.
 
+## Fotos de productos
+Cada producto puede tener una foto (columna `imagen` en la planilla, o campo `"imagen"` en `productos.json`). Hay dos formas:
+
+- **Archivo en la carpeta:** guardar la foto en `img/productos/` (ej: `agua-rosas.jpg`) y escribir solo el nombre del archivo en la columna `imagen`.
+- **Enlace:** pegar un enlace directo a la imagen (`https://…`). También sirve el enlace de "compartir" de Google Drive si la foto está compartida como "Cualquier persona con el enlace".
+
+Si la celda queda vacía, la tarjeta se muestra sin foto. Conviene usar fotos horizontales (4:3) y livianas (menos de 300 KB).
+
+## WhatsApp
+El botón "Enviar pedido" abre WhatsApp (sirve igual para WhatsApp Business) con el pedido ya escrito. Se activa poniendo el número en `WHATSAPP` dentro de `js/config.js`, con código de país y sin `+` ni espacios (ej: `5493511234567`).
+
 ## Funciones
 - Categorías: Aguas Florales, Cremas Hidratantes, Arcillas, Limpieza Facial, Aromatizante, Línea Premium, Cuidado Capilar, Cuidado Infantil, Desodorantes, Jabones.
 - Buscador y filtro por categoría.

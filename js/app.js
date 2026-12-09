@@ -113,9 +113,23 @@
           precio: aNumero(f.precio),
           disponible: siNo(f.disponible, true),
           destacado: siNo(f.destacado, false),
+          imagen: f.imagen || f.foto || "",
         };
       });
   }
+
+  /** "jabon.jpg" → img/productos/jabon.jpg; un enlace completo (https://…) se usa tal cual. */
+  const urlImagen = (v) => {
+    v = String(v || "").trim();
+    if (!v) return "";
+    if (/^(https?:)?\/\//i.test(v) || v.includes("/")) return driveDirecto(v);
+    return (CFG.CARPETA_IMAGENES || "img/productos/") + v;
+  };
+  // Enlace de "compartir" de Google Drive → enlace directo a la imagen.
+  const driveDirecto = (u) => {
+    const m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?.*id=)([\w-]+)/);
+    return m ? `https://lh3.googleusercontent.com/d/${m[1]}=w600` : u;
+  };
 
   /* ---------- Render ---------- */
 
@@ -192,6 +206,7 @@
       <li class="producto ${p.disponible ? "" : "agotado"} ${p.destacado ? "destacado" : ""}">
         ${p.destacado ? `<span class="badge">Favorito</span>` : ""}
         ${!p.disponible ? `<span class="badge badge-gris">Sin stock</span>` : ""}
+        ${p.imagen ? `<img class="producto-img" src="${esc(urlImagen(p.imagen))}" alt="${esc(p.nombre)}" loading="lazy" onerror="this.remove()" />` : ""}
         <div class="producto-info">
           <h3>${esc(p.nombre)}</h3>
           ${p.descripcion ? `<p class="desc">${esc(p.descripcion)}</p>` : ""}

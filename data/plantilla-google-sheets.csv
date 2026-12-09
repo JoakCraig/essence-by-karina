@@ -1,38 +1,38 @@
-categoria,nombre,descripcion,presentacion,precio,disponible,destacado
-Aguas Florales,Agua de Rosas,Tonifica e hidrata. Ideal pieles maduras.,120 ml,4500,si,si
-Aguas Florales,Agua de Lavanda,Calmante y equilibrante.,120 ml,4500,si,no
-Aguas Florales,Agua de Manzanilla,Suaviza pieles sensibles.,120 ml,4500,si,no
-Aguas Florales,Agua de Azahar,Refrescante y luminosa.,120 ml,4800,si,no
-Cremas Hidratantes,Crema Facial Aloe Vera,Hidratación ligera para uso diario.,60 g,6800,si,no
-Cremas Hidratantes,Crema de Caléndula,Regeneradora y calmante.,60 g,6800,si,no
-Cremas Hidratantes,Crema Corporal de Karité,Nutrición intensa para todo el cuerpo.,200 g,8500,si,si
-Cremas Hidratantes,Crema de Manos Avena,Protege y suaviza manos secas.,50 g,4200,si,no
-Arcillas,Arcilla Verde,Pieles grasas y mixtas.,100 g,3500,si,no
-Arcillas,Arcilla Blanca,Pieles secas y sensibles.,100 g,3500,si,no
-Arcillas,Arcilla Rosa,Ilumina y revitaliza.,100 g,3800,si,no
-Limpieza Facial,Gel Limpiador Facial,Limpieza suave sin resecar.,150 ml,5200,si,no
-Limpieza Facial,Agua Micelar,Desmaquilla y limpia en un paso.,200 ml,5500,si,no
-Limpieza Facial,Tónico Facial,Cierra poros y equilibra el pH.,150 ml,4900,si,no
-Limpieza Facial,Exfoliante Facial,Renueva con micropartículas naturales.,100 g,5000,si,no
-Aromatizante,Bruma Ambiental Lavanda,Relajante para ambientes y almohadas.,250 ml,5800,si,no
-Aromatizante,Aromatizante Textil,Perfuma ropa y cortinas.,250 ml,5800,si,no
-Aromatizante,Difusor de Varillas,Aroma constante durante semanas.,100 ml,7500,si,no
-Línea Premium,Sérum Ácido Hialurónico,Hidratación profunda y efecto relleno.,30 ml,12500,si,si
-Línea Premium,Aceite de Rosa Mosqueta,Regenerador de cicatrices y manchas.,30 ml,9800,si,no
-Línea Premium,Contorno de Ojos,Reduce ojeras y líneas de expresión.,15 g,10500,si,no
-Línea Premium,Crema de Noche Regeneradora,Repara la piel mientras descansás.,50 g,13900,si,no
-Cuidado Capilar,Shampoo Sólido,Rinde como 3 botellas de shampoo.,80 g,6200,si,no
-Cuidado Capilar,Acondicionador Sólido,Desenreda y aporta brillo.,80 g,6200,si,no
-Cuidado Capilar,Aceite Capilar,"Puntas nutridas, sin frizz.",30 ml,5900,si,no
-Cuidado Capilar,Mascarilla Capilar,Tratamiento intensivo semanal.,200 g,7200,si,no
-Cuidado Infantil,Crema para Cola de Bebé,Protege y calma la zona del pañal.,60 g,4800,si,no
-Cuidado Infantil,Aceite de Masajes,Con caléndula y almendras.,100 ml,5200,si,no
-Cuidado Infantil,Shampoo Suave,No irrita los ojos.,200 ml,5500,si,no
-Desodorantes,Desodorante en Crema,Con bicarbonato y aceite de coco.,50 g,4600,si,no
-Desodorantes,Desodorante en Barra,Práctico y duradero.,60 g,4900,si,no
-Desodorantes,Desodorante Roll-on,"Fresco, con piedra de alumbre.",60 ml,4900,si,no
-Jabones,Jabón de Avena y Miel,Exfoliación suave y nutritiva.,100 g,2800,si,no
-Jabones,Jabón de Carbón Activado,Purifica pieles grasas.,100 g,2800,si,no
-Jabones,Jabón de Lavanda,Relajante y aromático.,100 g,2800,si,no
-Jabones,Jabón de Rosa Mosqueta,Regenerador para rostro y cuerpo.,100 g,3200,si,no
-Jabones,Jabón de Glicerina,"Neutro, para toda la familia.",100 g,2500,no,no
+categoria,nombre,descripcion,presentacion,precio,disponible,destacado,imagen
+Aguas Florales,Agua de Rosas,Tonifica e hidrata. Ideal pieles maduras.,120 ml,4500,si,si,
+Aguas Florales,Agua de Lavanda,Calmante y equilibrante.,120 ml,4500,si,no,
+Aguas Florales,Agua de Manzanilla,Suaviza pieles sensibles.,120 ml,4500,si,no,
+Aguas Florales,Agua de Azahar,Refrescante y luminosa.,120 ml,4800,si,no,
+Cremas Hidratantes,Crema Facial Aloe Vera,Hidratación ligera para uso diario.,60 g,6800,si,no,
+Cremas Hidratantes,Crema de Caléndula,Regeneradora y calmante.,60 g,6800,si,no,
+Cremas Hidratantes,Crema Corporal de Karité,Nutrición intensa para todo el cuerpo.,200 g,8500,si,si,
+Cremas Hidratantes,Crema de Manos Avena,Protege y suaviza manos secas.,50 g,4200,si,no,
+Arcillas,Arcilla Verde,Pieles grasas y mixtas.,100 g,3500,si,no,
+Arcillas,Arcilla Blanca,Pieles secas y sensibles.,100 g,3500,si,no,
+Arcillas,Arcilla Rosa,Ilumina y revitaliza.,100 g,3800,si,no,
+Limpieza Facial,Gel Limpiador Facial,Limpieza suave sin resecar.,150 ml,5200,si,no,
+Limpieza Facial,Agua Micelar,Desmaquilla y limpia en un paso.,200 ml,5500,si,no,
+Limpieza Facial,Tónico Facial,Cierra poros y equilibra el pH.,150 ml,4900,si,no,
+Limpieza Facial,Exfoliante Facial,Renueva con micropartículas naturales.,100 g,5000,si,no,
+Aromatizante,Bruma Ambiental Lavanda,Relajante para ambientes y almohadas.,250 ml,5800,si,no,
+Aromatizante,Aromatizante Textil,Perfuma ropa y cortinas.,250 ml,5800,si,no,
+Aromatizante,Difusor de Varillas,Aroma constante durante semanas.,100 ml,7500,si,no,
+Línea Premium,Sérum Ácido Hialurónico,Hidratación profunda y efecto relleno.,30 ml,12500,si,si,
+Línea Premium,Aceite de Rosa Mosqueta,Regenerador de cicatrices y manchas.,30 ml,9800,si,no,
+Línea Premium,Contorno de Ojos,Reduce ojeras y líneas de expresión.,15 g,10500,si,no,
+Línea Premium,Crema de Noche Regeneradora,Repara la piel mientras descansás.,50 g,13900,si,no,
+Cuidado Capilar,Shampoo Sólido,Rinde como 3 botellas de shampoo.,80 g,6200,si,no,
+Cuidado Capilar,Acondicionador Sólido,Desenreda y aporta brillo.,80 g,6200,si,no,
+Cuidado Capilar,Aceite Capilar,"Puntas nutridas, sin frizz.",30 ml,5900,si,no,
+Cuidado Capilar,Mascarilla Capilar,Tratamiento intensivo semanal.,200 g,7200,si,no,
+Cuidado Infantil,Crema para Cola de Bebé,Protege y calma la zona del pañal.,60 g,4800,si,no,
+Cuidado Infantil,Aceite de Masajes,Con caléndula y almendras.,100 ml,5200,si,no,
+Cuidado Infantil,Shampoo Suave,No irrita los ojos.,200 ml,5500,si,no,
+Desodorantes,Desodorante en Crema,Con bicarbonato y aceite de coco.,50 g,4600,si,no,
+Desodorantes,Desodorante en Barra,Práctico y duradero.,60 g,4900,si,no,
+Desodorantes,Desodorante Roll-on,"Fresco, con piedra de alumbre.",60 ml,4900,si,no,
+Jabones,Jabón de Avena y Miel,Exfoliación suave y nutritiva.,100 g,2800,si,no,
+Jabones,Jabón de Carbón Activado,Purifica pieles grasas.,100 g,2800,si,no,
+Jabones,Jabón de Lavanda,Relajante y aromático.,100 g,2800,si,no,
+Jabones,Jabón de Rosa Mosqueta,Regenerador para rostro y cuerpo.,100 g,3200,si,no,
+Jabones,Jabón de Glicerina,"Neutro, para toda la familia.",100 g,2500,no,no,

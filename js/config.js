@@ -17,6 +17,9 @@ window.ESSENCE_CONFIG = {
   // Si está vacío, se usa el de productos.json; si ambos están vacíos, se oculta el botón de pedido.
   WHATSAPP: "",
 
+  // Carpeta donde se guardan las fotos cuando en la columna "imagen" se escribe solo el nombre del archivo.
+  CARPETA_IMAGENES: "img/productos/",
+
   MONEDA: "ARS",
   LOCALE: "es-AR",
 };
