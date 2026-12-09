@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 400 400" role="img" aria-labelledby="t">
   <title id="t">essence by Karina</title>
-  <!-- Versión web (vectorial) del logo original: adjuntos/input-logo_essence---a11224b5-….pdf -->
+  <!-- Version web (vectorial) del logo original en PDF, ver carpeta adjuntos. Nunca escribir dos guiones seguidos dentro de un comentario: rompe el SVG. -->
   <defs>
     <radialGradient id="fondo" cx="50%" cy="50%" r="50%">
       <stop offset="0" stop-color="#d4e6f4"/>
