@@ -15,7 +15,7 @@ window.ESSENCE_CONFIG = {
 
   // Número de WhatsApp con código de país, sin + ni espacios (ej: "5493511234567").
   // Si está vacío, se usa el de productos.json; si ambos están vacíos, se oculta el botón de pedido.
-  WHATSAPP: "",
+  WHATSAPP: "59891247818",
 
   // Carpeta donde se guardan las fotos cuando en la columna "imagen" se escribe solo el nombre del archivo.
   CARPETA_IMAGENES: "img/productos/",
