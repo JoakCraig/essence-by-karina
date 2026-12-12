@@ -34,10 +34,29 @@ button { font: inherit; cursor: pointer; }
 
 /* ---------- Logo ---------- */
 .logo { margin: 0; line-height: 0; }
+/* El logo es un JPG rectangular con fondo blanco: el marco redondo recorta solo el círculo.
+   Medidas del círculo dentro de la imagen (1280×955): centro (661, 450), diámetro ≈ 753 px.
+   La imagen se agranda un 1 % más que el círculo para que no asome el borde blanco. */
+.logo-marco {
+  display: block;
+  position: relative;
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #1f5a78;
+}
+.logo-marco img {
+  position: absolute;
+  width: 172%;   /* 1280 / 753 × 1,01 */
+  max-width: none;
+  height: auto;
+  left: -38.8%;  /* 50 % − 661/1280 × 172 % */
+  top: -10.5%;   /* 50 % − 450/1280 × 172 % */
+}
 .logo-img {
   width: clamp(180px, 42vw, 260px);
-  height: auto;
-  filter: drop-shadow(0 14px 28px rgba(31, 78, 104, 0.3));
+  box-shadow: 0 14px 34px -6px rgba(31, 78, 104, 0.45);
   animation: flotar 7s ease-in-out infinite;
 }
 
@@ -296,7 +315,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 8px 20px 80px; }
   background: var(--crema-2);
   border-top: 1px solid var(--borde);
 }
-.pie-logo { display: block; width: 120px; height: auto; margin: 0 auto; }
+.pie-logo { width: 120px; }
 .pie-lema { font-size: 0.78rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--salvia); margin: 14px 0; }
 .pie-promo { font-family: var(--serif); font-style: italic; font-size: 1.15rem; color: var(--texto); }
 .pie a { color: var(--salvia-osc); }
@@ -500,7 +519,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 8px 20px 80px; }
   .barra, .btn-carrito, .toast, .carrito, .carrito-fondo, .btn-agregar, .cantidad, .contador { display: none !important; }
   body { background: #fff; }
   .hero { padding: 20px; }
-  .logo-img { width: 140px; filter: none; animation: none; }
+  .logo-img { width: 140px; box-shadow: none; animation: none; }
   .promo { box-shadow: none; }
   .categoria { break-inside: avoid; animation: none; margin-top: 24px; }
   .productos { grid-template-columns: repeat(3, 1fr); gap: 8px; }
