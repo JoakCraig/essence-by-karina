@@ -27,7 +27,11 @@
     { "id": "jabones", "nombre": "Jabones", "descripcion": "Jabones artesanales de proceso en frío." }
   ],
   "productos": [
-    { "id": "agua-rosas", "categoria": "aguas-florales", "nombre": "Agua de Rosas", "descripcion": "Tonifica e hidrata. Ideal pieles maduras.", "presentacion": "120 ml", "precio": 4500, "disponible": true, "destacado": true },
+    { "id": "agua-rosas", "categoria": "aguas-florales", "nombre": "Agua de Rosas", "descripcion": "Tonifica e hidrata. Ideal pieles maduras.", "disponible": true, "destacado": true,
+      "variantes": [
+        { "id": "agua-rosas-125", "presentacion": "125 ml", "precio": 4500 },
+        { "id": "agua-rosas-250", "presentacion": "250 ml", "precio": 7800 }
+      ] },
     { "id": "agua-lavanda", "categoria": "aguas-florales", "nombre": "Agua de Lavanda", "descripcion": "Calmante y equilibrante.", "presentacion": "120 ml", "precio": 4500, "disponible": true, "destacado": false },
     { "id": "agua-manzanilla", "categoria": "aguas-florales", "nombre": "Agua de Manzanilla", "descripcion": "Suaviza pieles sensibles.", "presentacion": "120 ml", "precio": 4500, "disponible": true, "destacado": false },
     { "id": "agua-azahar", "categoria": "aguas-florales", "nombre": "Agua de Azahar", "descripcion": "Refrescante y luminosa.", "presentacion": "120 ml", "precio": 4800, "disponible": true, "destacado": false },
@@ -48,7 +52,12 @@
 
     { "id": "bruma-lavanda", "categoria": "aromatizante", "nombre": "Bruma Ambiental Lavanda", "descripcion": "Relajante para ambientes y almohadas.", "presentacion": "250 ml", "precio": 5800, "disponible": true, "destacado": false },
     { "id": "aromatizante-textil", "categoria": "aromatizante", "nombre": "Aromatizante Textil", "descripcion": "Perfuma ropa y cortinas.", "presentacion": "250 ml", "precio": 5800, "disponible": true, "destacado": false },
-    { "id": "difusor-varillas", "categoria": "aromatizante", "nombre": "Difusor de Varillas", "descripcion": "Aroma constante durante semanas.", "presentacion": "100 ml", "precio": 7500, "disponible": true, "destacado": false },
+    { "id": "difusor-lavanda-100", "categoria": "aromatizante", "nombre": "Difusor de Varillas", "descripcion": "Aroma constante durante semanas.", "variante": "Lavanda", "presentacion": "100 ml", "precio": 7500, "disponible": true, "destacado": false },
+    { "id": "difusor-lavanda-250", "categoria": "aromatizante", "nombre": "Difusor de Varillas", "variante": "Lavanda", "presentacion": "250 ml", "precio": 12900, "disponible": true },
+    { "id": "difusor-vainilla-100", "categoria": "aromatizante", "nombre": "Difusor de Varillas", "variante": "Vainilla", "presentacion": "100 ml", "precio": 7500, "disponible": true },
+    { "id": "difusor-vainilla-250", "categoria": "aromatizante", "nombre": "Difusor de Varillas", "variante": "Vainilla", "presentacion": "250 ml", "precio": 12900, "disponible": true },
+    { "id": "difusor-eucalipto-100", "categoria": "aromatizante", "nombre": "Difusor de Varillas", "variante": "Eucalipto", "presentacion": "100 ml", "precio": 7500, "disponible": true },
+    { "id": "difusor-eucalipto-250", "categoria": "aromatizante", "nombre": "Difusor de Varillas", "variante": "Eucalipto", "presentacion": "250 ml", "precio": 12900, "disponible": false },
 
     { "id": "serum-hialuronico", "categoria": "linea-premium", "nombre": "Sérum Ácido Hialurónico", "descripcion": "Hidratación profunda y efecto relleno.", "presentacion": "30 ml", "precio": 12500, "disponible": true, "destacado": true },
     { "id": "aceite-rosa-mosqueta", "categoria": "linea-premium", "nombre": "Aceite de Rosa Mosqueta", "descripcion": "Regenerador de cicatrices y manchas.", "presentacion": "30 ml", "precio": 9800, "disponible": true, "destacado": false },

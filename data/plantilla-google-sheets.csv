@@ -1,5 +1,6 @@
-categoria,nombre,descripcion,presentacion,precio,disponible,destacado,imagen
-Aguas Florales,Agua de Rosas,Tonifica e hidrata. Ideal pieles maduras.,120 ml,4500,si,si,
+categoria,nombre,descripcion,presentacion,precio,disponible,destacado,imagen,variante
+Aguas Florales,Agua de Rosas,Tonifica e hidrata. Ideal pieles maduras.,125 ml,4500,si,si,,
+Aguas Florales,Agua de Rosas,,250 ml,7800,si,si,,
 Aguas Florales,Agua de Lavanda,Calmante y equilibrante.,120 ml,4500,si,no,
 Aguas Florales,Agua de Manzanilla,Suaviza pieles sensibles.,120 ml,4500,si,no,
 Aguas Florales,Agua de Azahar,Refrescante y luminosa.,120 ml,4800,si,no,
@@ -16,7 +17,12 @@ Limpieza Facial,Tónico Facial,Cierra poros y equilibra el pH.,150 ml,4900,si,no
 Limpieza Facial,Exfoliante Facial,Renueva con micropartículas naturales.,100 g,5000,si,no,
 Aromatizante,Bruma Ambiental Lavanda,Relajante para ambientes y almohadas.,250 ml,5800,si,no,
 Aromatizante,Aromatizante Textil,Perfuma ropa y cortinas.,250 ml,5800,si,no,
-Aromatizante,Difusor de Varillas,Aroma constante durante semanas.,100 ml,7500,si,no,
+Aromatizante,Difusor de Varillas,Aroma constante durante semanas.,100 ml,7500,si,no,,Lavanda
+Aromatizante,Difusor de Varillas,,250 ml,12900,si,no,,Lavanda
+Aromatizante,Difusor de Varillas,,100 ml,7500,si,no,,Vainilla
+Aromatizante,Difusor de Varillas,,250 ml,12900,si,no,,Vainilla
+Aromatizante,Difusor de Varillas,,100 ml,7500,si,no,,Eucalipto
+Aromatizante,Difusor de Varillas,,250 ml,12900,no,no,,Eucalipto
 Línea Premium,Sérum Ácido Hialurónico,Hidratación profunda y efecto relleno.,30 ml,12500,si,si,
 Línea Premium,Aceite de Rosa Mosqueta,Regenerador de cicatrices y manchas.,30 ml,9800,si,no,
 Línea Premium,Contorno de Ojos,Reduce ojeras y líneas de expresión.,15 g,10500,si,no,

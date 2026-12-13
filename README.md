@@ -58,6 +58,24 @@ Desde ahí, cualquier cambio en la planilla se ve en el sitio (Google tarda unos
 ### Opción C — Excel
 Guardar como **CSV UTF-8** con las mismas columnas, subirlo como `data/productos.csv` y poner `SHEET_CSV_URL: "data/productos.csv"`.
 
+## Presentaciones (tamaños y variantes)
+Un mismo producto puede tener varios tamaños (125 ml / 250 ml) y/o variantes (aromas, colores…). En la web se ve **una sola tarjeta** con botones para elegir, y el precio y el botón "Agregar" cambian según lo elegido.
+
+**En la planilla:** una fila por cada presentación, con **el mismo nombre y la misma categoría**. La descripción y la foto alcanza con ponerlas en la primera fila.
+
+| categoria | nombre | presentacion | precio | disponible | variante |
+|---|---|---|---|---|---|
+| Aguas Florales | Agua de Rosas | 125 ml | 4500 | si | |
+| Aguas Florales | Agua de Rosas | 250 ml | 7800 | si | |
+| Aromatizante | Difusor de Varillas | 100 ml | 7500 | si | Lavanda |
+| Aromatizante | Difusor de Varillas | 250 ml | 12900 | no | Eucalipto |
+
+- La columna `variante` es opcional (también se acepta `aroma`). Si no existe o está vacía, solo se elige el tamaño.
+- Una presentación con `disponible = no` aparece tachada y no se puede agregar al carrito; las demás sí.
+- Cada fila puede tener su propia foto (por ejemplo, una por aroma).
+
+**En `productos.json`:** o un elemento por presentación con el mismo `nombre`, o un solo producto con una lista `"variantes"` (ver "Agua de Rosas" en el archivo).
+
 ## Fotos de productos
 Cada producto puede tener una foto (columna `imagen` en la planilla, o campo `"imagen"` en `productos.json`). Hay dos formas:
 

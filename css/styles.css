@@ -274,6 +274,44 @@ main { max-width: 1180px; margin: 0 auto; padding: 8px 20px 80px; }
   color: var(--blanco);
 }
 .badge-gris { background: var(--texto-suave); }
+.badge + .badge { top: 44px; }
+
+/* Selector de tamaño / variante */
+.opciones { margin-top: 14px; }
+.opciones-titulo {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+.opciones-lista { display: flex; flex-wrap: wrap; gap: 6px; }
+.opcion {
+  min-height: 36px; /* fácil de tocar en el celular */
+  padding: 6px 14px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: var(--blanco);
+  color: var(--texto);
+  font-size: 0.85rem;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.opcion:hover { border-color: var(--salvia); }
+.opcion:focus-visible { outline: 2px solid var(--salvia); outline-offset: 2px; }
+.opcion.activa { background: var(--salvia-osc); border-color: var(--salvia-osc); color: var(--blanco); }
+.opcion.sin-stock { color: var(--texto-suave); text-decoration: line-through; }
+.opcion.sin-stock.activa { background: var(--texto-suave); border-color: var(--texto-suave); color: var(--blanco); }
+.precio-de {
+  display: block;
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .producto-pie {
   display: flex;
   align-items: center;

@@ -7,9 +7,11 @@
 
   const state = {
     data: null,
+    grupos: new Map(), // productos con el mismo nombre agrupados en una tarjeta (ver agruparProductos)
+    seleccion: {}, // { [grupoKey]: id de la presentación elegida }
     filtro: "",
     categoria: "todas",
-    carrito: cargarCarrito(), // { [productoId]: cantidad }
+    carrito: cargarCarrito(), // { [id de presentación]: cantidad }
   };
 
   /* ---------- Utilidades ---------- */
@@ -89,7 +91,88 @@
         console.warn("No se pudo leer la planilla; se usa productos.json", e);
       }
     }
+    data.productos = prepararProductos(data.productos);
     return data;
+  }
+
+  /**
+   * Deja la lista "plana": un elemento por cada presentación que se puede pedir.
+   * En productos.json una presentación se puede cargar de dos formas:
+   *  - un elemento por tamaño/variante con el mismo "nombre" (igual que en la planilla), o
+   *  - un solo producto con "variantes": [{ "presentacion": "250 ml", "precio": 7800 }, …].
+   * Además garantiza ids únicos y campos de texto vacíos en lugar de undefined.
+   */
+  function prepararProductos(lista) {
+    const usados = new Map();
+    return (lista || [])
+      .flatMap((p) =>
+        Array.isArray(p.variantes) && p.variantes.length
+          ? p.variantes.map((v) => ({
+              ...p,
+              ...v,
+              variantes: undefined,
+              id: v.id || slug(`${p.id || p.nombre} ${v.variante || ""} ${v.presentacion || ""}`),
+            }))
+          : [p]
+      )
+      .map((p) => {
+        const base = p.id || slug(`${p.categoria} ${p.nombre} ${p.variante || ""} ${p.presentacion || ""}`);
+        const n = (usados.get(base) || 0) + 1;
+        usados.set(base, n);
+        return {
+          ...p,
+          id: n > 1 ? `${base}-${n}` : base,
+          variante: String(p.variante || "").trim(),
+          presentacion: String(p.presentacion || "").trim(),
+          descripcion: p.descripcion || "",
+          imagen: p.imagen || "",
+          disponible: p.disponible !== false,
+          destacado: !!p.destacado,
+        };
+      });
+  }
+
+  /**
+   * Agrupa las presentaciones de un mismo producto (misma categoría y mismo nombre) en una tarjeta.
+   * Ej: "Agua de Rosas 125 ml" y "Agua de Rosas 250 ml" → una tarjeta con selector de tamaño.
+   */
+  function agruparProductos(productos) {
+    const grupos = new Map();
+    for (const p of productos) {
+      const key = slug(`${p.categoria} ${p.nombre}`);
+      let g = grupos.get(key);
+      if (!g) {
+        g = { key, categoria: p.categoria, nombre: p.nombre, descripcion: "", imagen: "", destacado: false, opciones: [] };
+        grupos.set(key, g);
+      }
+      g.opciones.push(p);
+      if (!g.descripcion) g.descripcion = p.descripcion;
+      if (!g.imagen) g.imagen = p.imagen;
+      if (p.destacado) g.destacado = true;
+    }
+    return grupos;
+  }
+
+  const puedePedir = (o) => !!o && o.disponible && typeof o.precio === "number";
+  const etiquetaOpcion = (o) => [o.variante, o.presentacion].filter(Boolean).join(" · ");
+  const valores = (g, campo) => [...new Set(g.opciones.map((o) => o[campo]).filter(Boolean))];
+
+  function opcionSeleccionada(g) {
+    const id = state.seleccion[g.key];
+    return g.opciones.find((o) => o.id === id) || g.opciones.find(puedePedir) || g.opciones[0];
+  }
+
+  /** La presentación a la que lleva tocar un botón (ej: "250 ml"), manteniendo lo demás elegido si existe. */
+  function buscarOpcion(g, campo, valor) {
+    const actual = opcionSeleccionada(g);
+    const otro = campo === "presentacion" ? "variante" : "presentacion";
+    const conValor = g.opciones.filter((o) => o[campo] === valor);
+    return (
+      conValor.find((o) => o[otro] === actual[otro] && puedePedir(o)) ||
+      conValor.find((o) => o[otro] === actual[otro]) ||
+      conValor.find(puedePedir) ||
+      conValor[0]
+    );
   }
 
   /**
@@ -119,11 +202,13 @@
           porId.add(cat);
         }
         return {
-          id: f.id || slug(`${cat}-${f.nombre}-${f.presentacion || ""}`),
+          id: f.id || slug(`${cat}-${f.nombre}-${f.variante || f.aroma || ""}-${f.presentacion || ""}`),
           categoria: cat,
           nombre: f.nombre,
           descripcion: f.descripcion || "",
-          presentacion: f.presentacion || "",
+          // Varias filas con el mismo nombre = varias presentaciones del mismo producto.
+          presentacion: f.presentacion || f.tamano || "",
+          variante: f.variante || f.aroma || "",
           precio: aNumero(f.precio),
           disponible: siNo(f.disponible, true),
           destacado: siNo(f.destacado, false),
@@ -231,8 +316,10 @@
 
     const html = cats
       .map((c, idx) => {
-        const prods = state.data.productos.filter(
-          (p) => p.categoria === c.id && (!q || normalizar(`${p.nombre} ${p.descripcion} ${c.nombre}`).includes(q))
+        const prods = [...state.grupos.values()].filter(
+          (g) =>
+            g.categoria === c.id &&
+            (!q || normalizar(`${g.nombre} ${g.descripcion} ${c.nombre} ${g.opciones.map(etiquetaOpcion).join(" ")}`).includes(q))
         );
         if (!prods.length) return "";
         total += prods.length;
@@ -256,37 +343,76 @@
     $("#contador").textContent = `${total} producto${total === 1 ? "" : "s"}`;
   }
 
-  function imagenHTML(p) {
-    const [primera, ...resto] = candidatosImagen(p.imagen);
+  function imagenHTML(src, alt) {
+    const [primera, ...resto] = candidatosImagen(src);
     if (!primera) return "";
     return `<img class="producto-img" src="${esc(primera)}" data-alternativas="${esc(resto.join("|"))}"
-      alt="${esc(p.nombre)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />`;
+      alt="${esc(alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />`;
   }
 
-  function tarjeta(p) {
-    const cant = state.carrito[p.id] || 0;
-    const puedePedir = p.disponible && typeof p.precio === "number";
+  /** Botones para elegir tamaño o variante. Solo aparece si el producto tiene 2 o más valores. */
+  function selector(g, campo, titulo) {
+    const vals = valores(g, campo);
+    if (vals.length < 2) return "";
+    const actual = opcionSeleccionada(g);
+    const botones = vals
+      .map((v) => {
+        const o = buscarOpcion(g, campo, v);
+        const activa = actual[campo] === v;
+        const hay = puedePedir(o);
+        return `<button type="button" class="opcion ${activa ? "activa" : ""} ${hay ? "" : "sin-stock"}"
+          role="radio" aria-checked="${activa}" data-grupo="${esc(g.key)}" data-opcion="${esc(o.id)}"
+          ${hay ? "" : `title="Sin stock"`}>${esc(v)}${hay ? "" : `<span class="sr"> (sin stock)</span>`}</button>`;
+      })
+      .join("");
     return `
-      <li class="producto ${p.disponible ? "" : "agotado"} ${p.destacado ? "destacado" : ""}">
-        ${p.destacado ? `<span class="badge">Favorito</span>` : ""}
-        ${!p.disponible ? `<span class="badge badge-gris">Sin stock</span>` : ""}
-        ${imagenHTML(p)}
+      <div class="opciones">
+        <span class="opciones-titulo">${titulo}</span>
+        <div class="opciones-lista" role="radiogroup" aria-label="${titulo} de ${esc(g.nombre)}">${botones}</div>
+      </div>`;
+  }
+
+  function tarjeta(g) {
+    const sel = opcionSeleccionada(g);
+    const cant = state.carrito[sel.id] || 0;
+    const pedible = puedePedir(sel);
+    const todoAgotado = !g.opciones.some((o) => o.disponible);
+    // Tamaño/variante única: se muestra como etiqueta, sin botones.
+    const etiquetas = [
+      valores(g, "variante").length === 1 ? sel.variante : "",
+      valores(g, "presentacion").length === 1 ? sel.presentacion : "",
+    ].filter(Boolean);
+    const nombreCompleto = `${g.nombre}${etiquetaOpcion(sel) ? ` (${etiquetaOpcion(sel)})` : ""}`;
+    const precios = g.opciones.map((o) => o.precio).filter((n) => typeof n === "number");
+    const variosPrecios = new Set(precios).size > 1;
+
+    return `
+      <li class="producto ${todoAgotado ? "agotado" : ""} ${g.destacado ? "destacado" : ""}" data-grupo="${esc(g.key)}">
+        ${g.destacado ? `<span class="badge">Favorito</span>` : ""}
+        ${!sel.disponible && !todoAgotado ? `<span class="badge badge-gris">Sin stock en esta opción</span>` : ""}
+        ${todoAgotado ? `<span class="badge badge-gris">Sin stock</span>` : ""}
+        ${imagenHTML(sel.imagen || g.imagen, g.nombre)}
         <div class="producto-info">
-          <h3>${esc(p.nombre)}</h3>
-          ${p.descripcion ? `<p class="desc">${esc(p.descripcion)}</p>` : ""}
-          ${p.presentacion ? `<span class="presentacion">${esc(p.presentacion)}</span>` : ""}
+          <h3>${esc(g.nombre)}</h3>
+          ${g.descripcion ? `<p class="desc">${esc(g.descripcion)}</p>` : ""}
+          ${etiquetas.map((t) => `<span class="presentacion">${esc(t)}</span>`).join(" ")}
+          ${selector(g, "variante", "Variante")}
+          ${selector(g, "presentacion", "Tamaño")}
         </div>
         <div class="producto-pie">
-          <span class="precio">${precio(p.precio)}</span>
+          <span class="precio" aria-live="polite">
+            ${variosPrecios ? `<small class="precio-de">${esc(etiquetaOpcion(sel))}</small>` : ""}
+            ${precio(sel.precio)}
+          </span>
           ${
-            puedePedir
+            pedible
               ? cant
-                ? `<div class="cantidad" data-id="${esc(p.id)}">
-                     <button data-acc="menos" aria-label="Quitar uno">−</button>
+                ? `<div class="cantidad" data-id="${esc(sel.id)}">
+                     <button data-acc="menos" aria-label="Quitar uno de ${esc(nombreCompleto)}">−</button>
                      <span>${cant}</span>
-                     <button data-acc="mas" aria-label="Agregar uno">+</button>
+                     <button data-acc="mas" aria-label="Agregar uno de ${esc(nombreCompleto)}">+</button>
                    </div>`
-                : `<button class="btn-agregar" data-id="${esc(p.id)}" data-acc="mas" aria-label="Agregar ${esc(p.nombre)}">Agregar</button>`
+                : `<button class="btn-agregar" data-id="${esc(sel.id)}" data-acc="mas" aria-label="Agregar ${esc(nombreCompleto)}">Agregar</button>`
               : ""
           }
         </div>
@@ -355,7 +481,7 @@
         <li>
           <div>
             <strong>${esc(p.nombre)}</strong>
-            <small>${esc(p.presentacion)} · ${precio(p.precio)}</small>
+            <small>${etiquetaOpcion(p) ? `${esc(etiquetaOpcion(p))} · ` : ""}${precio(p.precio)} c/u</small>
           </div>
           <div class="cantidad" data-id="${esc(p.id)}">
             <button data-acc="menos" aria-label="Quitar uno">−</button>
@@ -388,7 +514,7 @@
     btn.hidden = !wa;
     btn.disabled = !t.items.length;
     btn.onclick = () => {
-      const lineas = t.items.map(({ p, cant }) => `• ${cant} x ${p.nombre}${p.presentacion ? ` (${p.presentacion})` : ""} — ${precio(p.precio * cant)}`);
+      const lineas = t.items.map(({ p, cant }) => `• ${cant} x ${p.nombre}${etiquetaOpcion(p) ? ` (${etiquetaOpcion(p)})` : ""} — ${precio(p.precio * cant)}`);
       const msg = [
         "¡Hola Karina! Quiero hacer este pedido:",
         "",
@@ -412,7 +538,7 @@
   function mostrarToast(id) {
     const p = state.data.productos.find((x) => x.id === id);
     if (!p) return;
-    $("#toast-texto").textContent = `Agregaste ${p.nombre}`;
+    $("#toast-texto").textContent = `Agregaste ${p.nombre}${etiquetaOpcion(p) ? ` (${etiquetaOpcion(p)})` : ""}`;
     $("#toast").classList.add("visible");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(ocultarToast, 3500);
@@ -458,6 +584,21 @@
       t = setTimeout(() => { state.filtro = e.target.value; renderCatalogo(); }, 120);
     });
 
+    // Elegir tamaño/variante: se redibuja solo esa tarjeta y se mantiene el foco en el botón elegido.
+    $("#catalogo").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-opcion]");
+      if (!b) return;
+      const g = state.grupos.get(b.dataset.grupo);
+      if (!g) return;
+      state.seleccion[g.key] = b.dataset.opcion;
+      const li = b.closest(".producto");
+      const tmp = document.createElement("ul");
+      tmp.innerHTML = tarjeta(g);
+      const nuevo = tmp.firstElementChild;
+      li.replaceWith(nuevo);
+      $$(".opcion", nuevo).find((x) => x.dataset.opcion === b.dataset.opcion)?.focus();
+    });
+
     document.addEventListener("click", (e) => {
       const b = e.target.closest("[data-acc]");
       if (!b) return;
@@ -490,6 +631,7 @@
       $("#catalogo").innerHTML = `<p class="vacio">No se pudo cargar el catálogo.<br><small>Si abriste el archivo con doble clic, servilo con un servidor local (ver README).</small></p>`;
       return;
     }
+    state.grupos = agruparProductos(state.data.productos);
     renderNegocio();
     renderNav();
     renderCatalogo();
