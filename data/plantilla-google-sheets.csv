@@ -1,4 +1,4 @@
-categoria,nombre,descripcion,presentacion,precio,disponible,destacado,imagen,variante
+categoria,nombre,descripcion,presentacion,precio,disponible,destacado,imagen,variante,incluye
 Aguas Florales,Agua de Rosas,Tonifica e hidrata. Ideal pieles maduras.,125 ml,4500,si,si,,
 Aguas Florales,Agua de Rosas,,250 ml,7800,si,si,,
 Aguas Florales,Agua de Lavanda,Calmante y equilibrante.,120 ml,4500,si,no,
@@ -42,3 +42,5 @@ Jabones,Jabón de Carbón Activado,Purifica pieles grasas.,100 g,2800,si,no,
 Jabones,Jabón de Lavanda,Relajante y aromático.,100 g,2800,si,no,
 Jabones,Jabón de Rosa Mosqueta,Regenerador para rostro y cuerpo.,100 g,3200,si,no,
 Jabones,Jabón de Glicerina,"Neutro, para toda la familia.",100 g,2500,no,no,
+Kits,Kit Rutina Facial,Limpieza y cuidado diario en 3 pasos.,,15000,si,si,,,Gel Limpiador Facial + Tónico Facial + Crema Facial Aloe Vera
+Kits,Kit Relax,Para un momento de calma.,,11500,si,no,,,Jabón de Lavanda + Bruma Ambiental Lavanda + Agua de Rosas 125 ml

@@ -311,6 +311,32 @@ main { max-width: 1180px; margin: 0 auto; padding: 8px 20px 80px; }
   text-transform: uppercase;
   color: var(--texto-suave);
 }
+/* Kits */
+.producto.kit { background: linear-gradient(180deg, rgba(159, 203, 230, 0.12), var(--blanco) 40%); }
+.kit-etiqueta {
+  display: inline-block;
+  margin-bottom: 6px;
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--blanco);
+  background: var(--salvia-osc);
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+.kit-contenido { margin: 4px 0 10px; }
+.kit-contenido ul { list-style: none; margin: 0; padding: 0; font-size: 0.9rem; }
+.kit-contenido li { position: relative; padding: 2px 0 2px 20px; }
+.kit-contenido li::before { content: "✓"; position: absolute; left: 0; color: var(--salvia); }
+.kit-separado, .kit-ahorro {
+  display: block;
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--texto-suave);
+}
+.kit-ahorro { font-weight: 500; color: var(--salvia); }
+.carrito-items .kit-carrito { display: block; margin-top: 2px; font-size: 0.78rem; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .producto-pie {
   display: flex;

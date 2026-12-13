@@ -24,7 +24,8 @@
     { "id": "cuidado-capilar", "nombre": "Cuidado Capilar", "descripcion": "Fórmulas suaves, sin sulfatos ni siliconas." },
     { "id": "cuidado-infantil", "nombre": "Cuidado Infantil", "descripcion": "Delicadeza para la piel más sensible." },
     { "id": "desodorantes", "nombre": "Desodorantes", "descripcion": "Protección natural, sin aluminio." },
-    { "id": "jabones", "nombre": "Jabones", "descripcion": "Jabones artesanales de proceso en frío." }
+    { "id": "jabones", "nombre": "Jabones", "descripcion": "Jabones artesanales de proceso en frío." },
+    { "id": "kits", "nombre": "Kits", "descripcion": "Combos armados a precio especial." }
   ],
   "productos": [
     { "id": "agua-rosas", "categoria": "aguas-florales", "nombre": "Agua de Rosas", "descripcion": "Tonifica e hidrata. Ideal pieles maduras.", "disponible": true, "destacado": true,
@@ -81,6 +82,9 @@
     { "id": "jabon-carbon", "categoria": "jabones", "nombre": "Jabón de Carbón Activado", "descripcion": "Purifica pieles grasas.", "presentacion": "100 g", "precio": 2800, "disponible": true, "destacado": false },
     { "id": "jabon-lavanda", "categoria": "jabones", "nombre": "Jabón de Lavanda", "descripcion": "Relajante y aromático.", "presentacion": "100 g", "precio": 2800, "disponible": true, "destacado": false },
     { "id": "jabon-rosa-mosqueta", "categoria": "jabones", "nombre": "Jabón de Rosa Mosqueta", "descripcion": "Regenerador para rostro y cuerpo.", "presentacion": "100 g", "precio": 3200, "disponible": true, "destacado": false },
-    { "id": "jabon-glicerina", "categoria": "jabones", "nombre": "Jabón de Glicerina", "descripcion": "Neutro, para toda la familia.", "presentacion": "100 g", "precio": 2500, "disponible": false, "destacado": false }
+    { "id": "jabon-glicerina", "categoria": "jabones", "nombre": "Jabón de Glicerina", "descripcion": "Neutro, para toda la familia.", "presentacion": "100 g", "precio": 2500, "disponible": false, "destacado": false },
+
+    { "id": "kit-rutina-facial", "categoria": "kits", "nombre": "Kit Rutina Facial", "descripcion": "Limpieza y cuidado diario en 3 pasos.", "precio": 15000, "disponible": true, "destacado": true, "incluye": ["Gel Limpiador Facial", "Tónico Facial", "Crema Facial Aloe Vera"] },
+    { "id": "kit-relax", "categoria": "kits", "nombre": "Kit Relax", "descripcion": "Para un momento de calma.", "precio": 11500, "disponible": true, "destacado": false, "incluye": ["Jabón de Lavanda", "Bruma Ambiental Lavanda", "Agua de Rosas 125 ml"] }
   ]
 }

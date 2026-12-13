@@ -126,10 +126,61 @@
           presentacion: String(p.presentacion || "").trim(),
           descripcion: p.descripcion || "",
           imagen: p.imagen || "",
+          incluye: listaIncluye(p.incluye),
           disponible: p.disponible !== false,
           destacado: !!p.destacado,
         };
       });
+  }
+
+  /* ---------- Kits ---------- */
+
+  /**
+   * Un kit es un producto con la columna "incluye" completa (ej: "Agua de Rosas 125 ml + Jabón de Lavanda").
+   * Los productos se pueden separar con "+", ";", "," o un salto de línea (Ctrl+Enter en la celda).
+   * Para varias unidades: "2 x Jabón de Lavanda".
+   */
+  function listaIncluye(v) {
+    const partes = Array.isArray(v) ? v : String(v || "").split(/\r?\n|\+|;|•|\||,(?!\d)/);
+    return partes.map((x) => String(x).trim().replace(/^[-–·*]\s*/, "")).filter(Boolean);
+  }
+
+  const compacto = (s) => normalizar(s).replace(/[^a-z0-9]/g, "");
+
+  /** "2 x Jabón de Lavanda" → { cant: 2, texto: "Jabón de Lavanda" } */
+  function itemKit(texto) {
+    const m = texto.match(/^(\d+)\s*[x×]\s*(.+)$/i);
+    return m ? { cant: +m[1], texto: m[2].trim() } : { cant: 1, texto };
+  }
+
+  /** Busca en el catálogo el producto que nombra una línea del kit (para calcular el ahorro). */
+  function productoDeItem(texto) {
+    const t = normalizar(texto).replace(/\s+/g, " ").trim();
+    let mejor = null;
+    for (const g of state.grupos.values()) {
+      if (g.esKit) continue;
+      const n = normalizar(g.nombre).replace(/\s+/g, " ").trim();
+      if (t.startsWith(n) && (!mejor || n.length > mejor.n.length)) mejor = { g, n };
+    }
+    if (!mejor) return null;
+    const resto = compacto(t.slice(mejor.n.length));
+    const ops = mejor.g.opciones;
+    if (!resto) return ops.length === 1 ? ops[0] : null; // si hay varios tamaños y no dice cuál, no se adivina
+    return ops.find((o) =>
+      [o.presentacion, o.variante, o.variante + o.presentacion, o.presentacion + o.variante].map(compacto).includes(resto)
+    ) || null;
+  }
+
+  /** Suma de los productos del kit comprados por separado (solo si se reconocen todos). */
+  function precioPorSeparado(kit) {
+    let suma = 0;
+    for (const linea of kit.incluye) {
+      const { cant, texto } = itemKit(linea);
+      const p = productoDeItem(texto);
+      if (!p || typeof p.precio !== "number") return null;
+      suma += cant * p.precio;
+    }
+    return suma;
   }
 
   /**
@@ -142,13 +193,14 @@
       const key = slug(`${p.categoria} ${p.nombre}`);
       let g = grupos.get(key);
       if (!g) {
-        g = { key, categoria: p.categoria, nombre: p.nombre, descripcion: "", imagen: "", destacado: false, opciones: [] };
+        g = { key, categoria: p.categoria, nombre: p.nombre, descripcion: "", imagen: "", destacado: false, esKit: false, opciones: [] };
         grupos.set(key, g);
       }
       g.opciones.push(p);
       if (!g.descripcion) g.descripcion = p.descripcion;
       if (!g.imagen) g.imagen = p.imagen;
       if (p.destacado) g.destacado = true;
+      if (p.incluye.length) g.esKit = true;
     }
     return grupos;
   }
@@ -213,6 +265,8 @@
           disponible: siNo(f.disponible, true),
           destacado: siNo(f.destacado, false),
           imagen: f.imagen || f.foto || "",
+          // Si "incluye" tiene algo, la fila es un kit (ver listaIncluye).
+          incluye: f.incluye || f.contenido || "",
         };
       });
   }
@@ -319,7 +373,7 @@
         const prods = [...state.grupos.values()].filter(
           (g) =>
             g.categoria === c.id &&
-            (!q || normalizar(`${g.nombre} ${g.descripcion} ${c.nombre} ${g.opciones.map(etiquetaOpcion).join(" ")}`).includes(q))
+            (!q || normalizar(`${g.nombre} ${g.descripcion} ${c.nombre} ${g.opciones.map((o) => `${etiquetaOpcion(o)} ${o.incluye.join(" ")}`).join(" ")}`).includes(q))
         );
         if (!prods.length) return "";
         total += prods.length;
@@ -385,16 +439,27 @@
     const nombreCompleto = `${g.nombre}${etiquetaOpcion(sel) ? ` (${etiquetaOpcion(sel)})` : ""}`;
     const precios = g.opciones.map((o) => o.precio).filter((n) => typeof n === "number");
     const variosPrecios = new Set(precios).size > 1;
+    const separado = sel.incluye.length && typeof sel.precio === "number" ? precioPorSeparado(sel) : null;
+    const ahorro = separado && separado > sel.precio ? separado - sel.precio : 0;
 
     return `
-      <li class="producto ${todoAgotado ? "agotado" : ""} ${g.destacado ? "destacado" : ""}" data-grupo="${esc(g.key)}">
+      <li class="producto ${todoAgotado ? "agotado" : ""} ${g.destacado ? "destacado" : ""} ${g.esKit ? "kit" : ""}" data-grupo="${esc(g.key)}">
         ${g.destacado ? `<span class="badge">Favorito</span>` : ""}
         ${!sel.disponible && !todoAgotado ? `<span class="badge badge-gris">Sin stock en esta opción</span>` : ""}
         ${todoAgotado ? `<span class="badge badge-gris">Sin stock</span>` : ""}
         ${imagenHTML(sel.imagen || g.imagen, g.nombre)}
         <div class="producto-info">
+          ${g.esKit ? `<span class="kit-etiqueta">Kit</span>` : ""}
           <h3>${esc(g.nombre)}</h3>
           ${g.descripcion ? `<p class="desc">${esc(g.descripcion)}</p>` : ""}
+          ${
+            sel.incluye.length
+              ? `<div class="kit-contenido">
+                   <span class="opciones-titulo">Incluye</span>
+                   <ul>${sel.incluye.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+                 </div>`
+              : ""
+          }
           ${etiquetas.map((t) => `<span class="presentacion">${esc(t)}</span>`).join(" ")}
           ${selector(g, "variante", "Variante")}
           ${selector(g, "presentacion", "Tamaño")}
@@ -402,7 +467,9 @@
         <div class="producto-pie">
           <span class="precio" aria-live="polite">
             ${variosPrecios ? `<small class="precio-de">${esc(etiquetaOpcion(sel))}</small>` : ""}
+            ${ahorro ? `<small class="kit-separado">Por separado <s>${precio(separado)}</s></small>` : ""}
             ${precio(sel.precio)}
+            ${ahorro ? `<small class="kit-ahorro">Ahorrás ${precio(ahorro)}</small>` : ""}
           </span>
           ${
             pedible
@@ -482,6 +549,7 @@
           <div>
             <strong>${esc(p.nombre)}</strong>
             <small>${etiquetaOpcion(p) ? `${esc(etiquetaOpcion(p))} · ` : ""}${precio(p.precio)} c/u</small>
+            ${p.incluye.length ? `<small class="kit-carrito">Incluye: ${p.incluye.map(esc).join(" · ")}</small>` : ""}
           </div>
           <div class="cantidad" data-id="${esc(p.id)}">
             <button data-acc="menos" aria-label="Quitar uno">−</button>
@@ -514,7 +582,10 @@
     btn.hidden = !wa;
     btn.disabled = !t.items.length;
     btn.onclick = () => {
-      const lineas = t.items.map(({ p, cant }) => `• ${cant} x ${p.nombre}${etiquetaOpcion(p) ? ` (${etiquetaOpcion(p)})` : ""} — ${precio(p.precio * cant)}`);
+      const lineas = t.items.flatMap(({ p, cant }) => [
+        `• ${cant} x ${p.incluye.length && !/^kit\b/i.test(p.nombre) ? "Kit " : ""}${p.nombre}${etiquetaOpcion(p) ? ` (${etiquetaOpcion(p)})` : ""} — ${precio(p.precio * cant)}`,
+        ...p.incluye.map((x) => `    – ${x}`),
+      ]);
       const msg = [
         "¡Hola Karina! Quiero hacer este pedido:",
         "",

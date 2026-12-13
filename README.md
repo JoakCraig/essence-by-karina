@@ -53,7 +53,7 @@ También se editan ahí la promoción (`promocion.porcentaje`, `promocion.minimo
 2. *Archivo → Compartir → Publicar en la web* → elegir la hoja → formato **CSV** → Publicar.
 3. Copiar el enlace y pegarlo en `SHEET_CSV_URL` dentro de `js/config.js`.
 
-Desde ahí, cualquier cambio en la planilla se ve en el sitio (Google tarda unos minutos en refrescar el CSV publicado). Columnas: `categoria, nombre, descripcion, presentacion, precio, disponible, destacado`. La categoría se escribe con su nombre ("Línea Premium"); si se escribe una nueva, se crea sola. `disponible`/`destacado` aceptan `si`/`no`. Si la planilla no responde, el sitio usa `productos.json` como respaldo.
+Desde ahí, cualquier cambio en la planilla se ve en el sitio (Google tarda unos minutos en refrescar el CSV publicado). Columnas: `categoria, nombre, descripcion, presentacion, precio, disponible, destacado, imagen, variante, incluye`. La categoría se escribe con su nombre ("Línea Premium"); si se escribe una nueva, se crea sola. `disponible`/`destacado` aceptan `si`/`no`. Si la planilla no responde, el sitio usa `productos.json` como respaldo.
 
 ### Opción C — Excel
 Guardar como **CSV UTF-8** con las mismas columnas, subirlo como `data/productos.csv` y poner `SHEET_CSV_URL: "data/productos.csv"`.
@@ -75,6 +75,23 @@ Un mismo producto puede tener varios tamaños (125 ml / 250 ml) y/o variantes (a
 - Cada fila puede tener su propia foto (por ejemplo, una por aroma).
 
 **En `productos.json`:** o un elemento por presentación con el mismo `nombre`, o un solo producto con una lista `"variantes"` (ver "Agua de Rosas" en el archivo).
+
+## Kits (combos)
+Un kit es un producto más de la planilla, con su propio precio, al que se le completa la columna **`incluye`** con lo que trae. En la web se ve con la etiqueta "Kit", la lista de lo que incluye y, si se puede calcular, cuánto se ahorra frente a comprar todo por separado. En el pedido de WhatsApp aparece con su contenido debajo.
+
+| categoria | nombre | descripcion | precio | disponible | incluye |
+|---|---|---|---|---|---|
+| Kits | Kit Rutina Facial | Limpieza y cuidado en 3 pasos. | 15000 | si | Gel Limpiador Facial + Tónico Facial + Crema Facial Aloe Vera |
+| Kits | Kit Relax | Para un momento de calma. | 11500 | si | Jabón de Lavanda + 2 x Bruma Ambiental Lavanda |
+
+- Los productos se separan con `+` (también sirven `;`, `,` o un salto de línea dentro de la celda con Ctrl+Enter).
+- Para varias unidades de lo mismo: `2 x Jabón de Lavanda`.
+- El texto se muestra tal cual se escribe, así que puede incluir cosas que no están en el catálogo ("Bolsita de regalo").
+- **Ahorro:** si cada cosa del kit está escrita igual que el nombre del producto en la planilla (y con el tamaño cuando el producto tiene varios, ej: `Agua de Rosas 125 ml`), la web suma los precios y muestra "Por separado $X · Ahorrás $Y". Si algo no coincide, simplemente no se muestra el ahorro.
+- La categoría puede ser "Kits" o cualquier otra. Un kit también puede tener tamaños (varias filas con el mismo nombre), igual que cualquier producto.
+- Para el descuento por cantidad, un kit cuenta como 1 producto.
+
+En `productos.json`, un kit es un producto con `"incluye": ["Producto 1", "Producto 2"]`.
 
 ## Fotos de productos
 Cada producto puede tener una foto (columna `imagen` en la planilla, o campo `"imagen"` en `productos.json`). Hay dos formas:
