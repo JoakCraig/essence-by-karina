@@ -1,0 +1,46 @@
+name: Copiar fotos de Drive
+
+# Guarda en el sitio una copia de las fotos de Google Drive que están en la planilla,
+# para que se vean también en iPhone/iPad. Corre sola cada 3 horas; también se puede
+# lanzar a mano desde la pestaña "Actions" → "Copiar fotos de Drive" → "Run workflow".
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - js/config.js
+      - data/productos.json
+      - .github/scripts/copiar_fotos_drive.py
+      - .github/workflows/fotos-drive.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fotos-drive
+  cancel-in-progress: false
+
+jobs:
+  copiar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - run: python .github/scripts/copiar_fotos_drive.py
+      - name: Guardar fotos nuevas
+        run: |
+          git add img/productos/drive
+          if git diff --cached --quiet; then
+            echo "No hay fotos nuevas."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Actualizar copias de fotos de Drive"
+          git pull --rebase
+          git push

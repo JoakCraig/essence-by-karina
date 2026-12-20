@@ -99,6 +99,8 @@ Cada producto puede tener una foto (columna `imagen` en la planilla, o campo `"i
 - **Archivo en la carpeta:** guardar la foto en `img/productos/` (ej: `agua-rosas.jpg`) y escribir solo el nombre del archivo en la columna `imagen`.
 - **Enlace:** pegar un enlace directo a la imagen (`https://…`). También sirve el enlace de "compartir" de Google Drive si la foto está compartida como "Cualquier persona con el enlace".
 
+**Fotos de Drive en iPhone:** el iPhone (Safari y también Chrome) suele bloquear las fotos que vienen directo de Google Drive. Por eso la acción de GitHub *Copiar fotos de Drive* guarda una copia de cada foto de la planilla en `img/productos/drive/` y la web usa esa copia. Corre sola cada 3 horas; para que una foto nueva aparezca enseguida: pestaña **Actions → Copiar fotos de Drive → Run workflow**.
+
 Si la celda queda vacía, la tarjeta se muestra sin foto.
 
 **Para que las fotos se vean también en el celular:**

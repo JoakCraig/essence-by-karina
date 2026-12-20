@@ -317,7 +317,13 @@
     if (/^(https?:)?\/\//i.test(v)) {
       const id = (v.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=|thumbnail\?(?:.*&)?id=)([\w-]+)/) || [])[1];
       if (!id) return [v];
+      // En iPhone/iPad (Safari y Chrome usan el mismo motor) Google Drive suele bloquear las fotos
+      // porque pide cookies de terceros. Por eso primero se usa la copia que guarda en el propio
+      // sitio la acción de GitHub "Copiar fotos de Drive" (img/productos/drive/<id>.jpg), y
+      // Drive queda solo como respaldo mientras esa copia todavía no existe.
+      const carpetaDrive = (CFG.CARPETA_IMAGENES || "img/productos/").replace(/\/?$/, "/") + "drive/";
       return [
+        `${carpetaDrive}${id}.jpg`,
         `https://lh3.googleusercontent.com/d/${id}=w800`,
         `https://drive.google.com/thumbnail?id=${id}&sz=w800`,
       ];
