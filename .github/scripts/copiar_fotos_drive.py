@@ -53,7 +53,11 @@ def descargar(id_):
             img.load()
             return img
         except Exception as e:
-            print(f"  {url}: {e}")
+            muestra = ""
+            if "datos" in locals():
+                muestra = f" [{tipo}] {datos[:200]!r}"
+                del datos
+            print(f"  {url}: {e}{muestra}")
     return None
 
 
