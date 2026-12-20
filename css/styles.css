@@ -251,6 +251,11 @@ main { max-width: 1180px; margin: 0 auto; padding: 8px 20px 80px; }
 .producto.agotado { opacity: 0.55; }
 .producto h3 { margin: 0 0 6px; font-family: var(--serif); font-weight: 600; font-size: 1.35rem; line-height: 1.2; padding-right: 60px; }
 .producto .desc { margin: 0 0 10px; font-size: 0.9rem; color: var(--texto-suave); }
+.producto .desc p { margin: 0 0 8px; }
+.producto .desc p:last-of-type { margin-bottom: 0; }
+.desc-larga .desc-resto { display: none; margin-top: 8px; }
+.desc-larga.abierta .desc-resto { display: block; }
+.desc-toggle { margin-top: 4px; padding: 0; border: 0; background: none; color: var(--salvia-osc); font: inherit; font-weight: 500; text-decoration: underline; cursor: pointer; }
 .presentacion {
   display: inline-block;
   font-size: 0.72rem;
@@ -580,6 +585,8 @@ main { max-width: 1180px; margin: 0 auto; padding: 8px 20px 80px; }
 
 /* ---------- Impresión (lista de precios en papel/PDF) ---------- */
 @media print {
+  .desc-larga .desc-resto { display: block; }
+  .desc-toggle { display: none; }
   .barra, .btn-carrito, .toast, .carrito, .carrito-fondo, .btn-agregar, .cantidad, .contador { display: none !important; }
   body { background: #fff; }
   .hero { padding: 20px; }
