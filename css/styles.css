@@ -464,6 +464,32 @@ main { max-width: 1180px; margin: 0 auto; padding: 8px 20px 80px; }
 .btn-carrito:not(.con-productos) { opacity: 0.92; }
 .carrito-abierto .btn-carrito { opacity: 0; pointer-events: none; }
 
+/* Botón flotante de consultas por WhatsApp (abajo a la izquierda; el carrito va a la derecha) */
+.btn-consulta {
+  position: fixed;
+  left: 22px;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 20px 0 16px;
+  border-radius: 999px;
+  background: #25d366; /* verde de WhatsApp, para que se reconozca de un vistazo */
+  color: #fff;
+  font-weight: 500;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  box-shadow: 0 12px 30px -8px rgba(18, 140, 70, 0.55);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.btn-consulta[hidden] { display: none; }
+.btn-consulta svg { width: 26px; height: 26px; fill: currentColor; flex: none; }
+.btn-consulta:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -8px rgba(18, 140, 70, 0.65); }
+.carrito-abierto .btn-consulta { opacity: 0; pointer-events: none; }
+
 /* Aviso "Agregaste…" */
 .toast {
   position: fixed;
@@ -578,7 +604,9 @@ main { max-width: 1180px; margin: 0 auto; padding: 8px 20px 80px; }
   .buscador { padding: 9px 14px; }
   .btn-ver-carrito { padding: 9px 14px; }
   .btn-ver-carrito-texto { display: none; } /* en celular queda solo el ícono con la burbuja */
-  .btn-carrito { right: 14px; left: 14px; justify-content: center; }
+  .btn-carrito { right: 82px; left: 14px; justify-content: center; } /* deja lugar al botón de WhatsApp */
+  .btn-consulta { left: auto; right: 14px; width: 56px; padding: 0; justify-content: center; }
+  .btn-consulta-texto { display: none; } /* en celular queda solo el ícono */
   .toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
   .pie { padding-bottom: 110px; } /* que el botón flotante no tape el pie */
 }
@@ -587,7 +615,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 8px 20px 80px; }
 @media print {
   .desc-larga .desc-resto { display: block; }
   .desc-toggle { display: none; }
-  .barra, .btn-carrito, .toast, .carrito, .carrito-fondo, .btn-agregar, .cantidad, .contador { display: none !important; }
+  .barra, .btn-carrito, .btn-consulta, .toast, .carrito, .carrito-fondo, .btn-agregar, .cantidad, .contador { display: none !important; }
   body { background: #fff; }
   .hero { padding: 20px; }
   .logo-img { width: 140px; box-shadow: none; animation: none; }
