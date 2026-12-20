@@ -2,7 +2,7 @@
 
 Catálogo y lista de precios de cosmética natural. Sitio estático (HTML + CSS + JS, sin dependencias ni compilación).
 
-> ⚠️ **Los productos y precios cargados son de ejemplo.** Reemplazarlos por los de la lista oficial en `data/productos.json` (o en la planilla).
+> Precios cargados según la lista oficial del 20/12/2026. Si el sitio usa la planilla de Google Sheets, los precios que se ven son los de la planilla; `data/productos.json` queda como respaldo.
 
 ## Ver el sitio
 
