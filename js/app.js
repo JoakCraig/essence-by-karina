@@ -9,6 +9,7 @@
     data: null,
     grupos: new Map(), // productos con el mismo nombre agrupados en una tarjeta (ver agruparProductos)
     seleccion: {}, // { [grupoKey]: id de la presentación elegida }
+    descAbiertas: new Set(), // tarjetas con la descripción completa a la vista ("Ver más")
     filtro: "",
     categoria: "todas",
     carrito: cargarCarrito(), // { [id de presentación]: cantidad }
@@ -35,6 +36,30 @@
 
   const esc = (s) =>
     String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  /**
+   * Descripción con los saltos de línea de la planilla: una línea en blanco separa párrafos
+   * y un salto simple (Ctrl+Enter / Alt+Enter en la celda) pasa a la línea siguiente.
+   * Si es larga, se muestra el primer párrafo y un botón "Ver más".
+   */
+  function descripcionHTML(g) {
+    const parrafos = String(g.descripcion || "")
+      .replace(/\r\n?/g, "\n")
+      .split(/\n\s*\n/)
+      .map((x) => x.trim())
+      .filter(Boolean);
+    if (!parrafos.length) return "";
+    const html = parrafos.map((x) => `<p>${x.split("\n").map((l) => esc(l.trim())).join("<br>")}</p>`);
+    const larga = parrafos.length > 1;
+    if (!larga) return `<div class="desc">${html[0]}</div>`;
+    const abierta = state.descAbiertas.has(g.key);
+    return `
+      <div class="desc desc-larga ${abierta ? "abierta" : ""}">
+        ${html[0]}
+        <div class="desc-resto">${html.slice(1).join("")}</div>
+        <button type="button" class="desc-toggle" data-desc="${esc(g.key)}" aria-expanded="${abierta}">${abierta ? "Ver menos" : "Ver más"}</button>
+      </div>`;
+  }
 
   const siNo = (v, porDefecto = true) => {
     if (v === undefined || v === null || v === "") return porDefecto;
@@ -451,7 +476,7 @@
         <div class="producto-info">
           ${g.esKit ? `<span class="kit-etiqueta">Kit</span>` : ""}
           <h3>${esc(g.nombre)}</h3>
-          ${g.descripcion ? `<p class="desc">${esc(g.descripcion)}</p>` : ""}
+          ${descripcionHTML(g)}
           ${
             sel.incluye.length
               ? `<div class="kit-contenido">
@@ -653,6 +678,17 @@
     $("#buscar").addEventListener("input", (e) => {
       clearTimeout(t);
       t = setTimeout(() => { state.filtro = e.target.value; renderCatalogo(); }, 120);
+    });
+
+    // "Ver más" / "Ver menos" de las descripciones largas.
+    $("#catalogo").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-desc]");
+      if (!b) return;
+      const abierta = b.parentElement.classList.toggle("abierta");
+      if (abierta) state.descAbiertas.add(b.dataset.desc);
+      else state.descAbiertas.delete(b.dataset.desc);
+      b.setAttribute("aria-expanded", abierta);
+      b.textContent = abierta ? "Ver menos" : "Ver más";
     });
 
     // Elegir tamaño/variante: se redibuja solo esa tarjeta y se mantiene el foco en el botón elegido.
