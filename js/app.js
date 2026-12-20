@@ -373,6 +373,13 @@
       a.textContent = "@" + negocio.instagram.replace(/^@/, "");
       a.hidden = false;
     }
+    const wa = (CFG.WHATSAPP || negocio.whatsapp || "").replace(/\D/g, "");
+    if (wa) {
+      const consulta = $("#btn-consulta");
+      const msg = "¡Hola Karina! Tengo una consulta sobre los productos de ESSENCE.";
+      consulta.href = `https://wa.me/${wa}?text=${encodeURIComponent(msg)}`;
+      consulta.hidden = false;
+    }
     if (promocion?.activa) {
       $$(".promo-texto").forEach((el) => (el.textContent = promocion.texto));
       $("#promo-porcentaje").textContent = promocion.porcentaje + "%";
