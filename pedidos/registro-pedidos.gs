@@ -1,0 +1,130 @@
+/**
+ * ESSENCE by Karina — Registro de pedidos de la web
+ *
+ * Este código va en la planilla "Pedidos Essence" (Extensiones → Apps Script).
+ * Cada vez que una clienta toca "Enviar pedido por WhatsApp", la web manda el pedido
+ * acá y se anota en dos pestañas:
+ *   - Pedidos: una fila por pedido (fecha, código, resumen, total, estado).
+ *   - Detalle: una fila por producto (para ver qué se vende más).
+ * La pestaña Resumen calcula ventas por mes y productos más vendidos
+ * contando solo los pedidos con estado "Concretado".
+ *
+ * Primera vez: elegir la función "configurar" arriba y tocar "Ejecutar".
+ */
+
+const ESTADOS = ["Pendiente", "Concretado", "Cancelado"];
+
+function configurar() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  ss.setSpreadsheetTimeZone("America/Montevideo");
+
+  const pedidos = hoja_(ss, "Pedidos", [
+    "Fecha", "Código", "Productos", "Unidades", "Subtotal", "Descuento", "Total", "Estado", "Pagado", "Notas",
+  ]);
+  pedidos.setColumnWidth(3, 380);
+  pedidos.getRange("A2:A").setNumberFormat("dd/mm/yyyy hh:mm");
+  pedidos.getRange("E2:G").setNumberFormat("$ #,##0");
+  pedidos.getRange("H2:H").setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(ESTADOS, true).build()
+  );
+
+  const detalle = hoja_(ss, "Detalle", [
+    "Fecha", "Código", "Producto", "Presentación", "Cantidad", "Precio unitario", "Importe", "Estado del pedido",
+  ]);
+  detalle.setColumnWidth(3, 260);
+  detalle.getRange("A2:A").setNumberFormat("dd/mm/yyyy hh:mm");
+  detalle.getRange("F2:G").setNumberFormat("$ #,##0");
+
+  // Fórmulas en sintaxis inglesa (con comas): Apps Script las traduce al idioma de la planilla.
+  const resumen = ss.getSheetByName("Resumen") || ss.insertSheet("Resumen");
+  resumen.clear();
+  resumen.getRange("A1").setValue("Ventas por mes (pedidos concretados)").setFontWeight("bold");
+  resumen.getRange("A2").setFormula(
+    `=IFERROR(QUERY({ARRAYFORMULA(IF(Pedidos!A2:A="",,TEXT(Pedidos!A2:A,"yyyy-mm"))),Pedidos!G2:G,Pedidos!H2:H},` +
+    `"select Col1, count(Col1), sum(Col2) where Col3 = 'Concretado' group by Col1 order by Col1 desc ` +
+    `label Col1 'Mes', count(Col1) 'Pedidos', sum(Col2) 'Total vendido'",0),"Todavía no hay pedidos concretados")`
+  );
+  resumen.getRange("E1").setValue("Productos más vendidos (pedidos concretados)").setFontWeight("bold");
+  // Detalle!C:H → C=Producto, D=Presentación, E=Cantidad, F=Precio, G=Importe, H=Estado
+  resumen.getRange("E2").setFormula(
+    `=IFERROR(QUERY(Detalle!C2:H,"select C, sum(E), sum(G) where H = 'Concretado' group by C order by sum(E) desc ` +
+    `label C 'Producto', sum(E) 'Unidades', sum(G) 'Importe'",0),"Todavía no hay pedidos concretados")`
+  );
+  resumen.getRange("C2:C").setNumberFormat("$ #,##0");
+  resumen.getRange("G2:G").setNumberFormat("$ #,##0");
+  resumen.setColumnWidth(1, 120);
+  resumen.setColumnWidth(5, 260);
+
+  // El estado del Detalle se toma del pedido, así Karina lo marca una sola vez (en Pedidos).
+  detalle.getRange("H2").setFormula(
+    '=ARRAYFORMULA(IF(B2:B="",,IFERROR(VLOOKUP(B2:B,{Pedidos!B2:B,Pedidos!H2:H},2,FALSE),"")))'
+  );
+
+  const hoja1 = ss.getSheetByName("Hoja 1") || ss.getSheetByName("Sheet1");
+  if (hoja1 && hoja1.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(hoja1);
+  ss.setActiveSheet(pedidos);
+}
+
+function hoja_(ss, nombre, encabezados) {
+  const h = ss.getSheetByName(nombre) || ss.insertSheet(nombre);
+  h.getRange(1, 1, 1, encabezados.length).setValues([encabezados])
+    .setFontWeight("bold").setBackground("#f3e9e4");
+  h.setFrozenRows(1);
+  return h;
+}
+
+/** Recibe el pedido desde la web. */
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const d = JSON.parse((e && e.postData && e.postData.contents) || "{}");
+    const items = Array.isArray(d.items) ? d.items.slice(0, 100) : [];
+    if (!items.length) return respuesta_({ ok: false, error: "sin productos" });
+
+    const txt = (v, max) => String(v == null ? "" : v).slice(0, max || 200);
+    const num = (v) => (typeof v === "number" && isFinite(v) ? v : Number(v) || 0);
+    const codigo = txt(d.codigo, 20);
+    const fecha = new Date();
+
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const pedidos = ss.getSheetByName("Pedidos");
+    const detalle = ss.getSheetByName("Detalle");
+
+    const resumen = items
+      .map((it) => `${num(it.cantidad)} x ${txt(it.producto)}${it.presentacion ? ` (${txt(it.presentacion)})` : ""}`)
+      .join("\n");
+
+    const filaPedido = ultimaFila_(pedidos) + 1;
+    pedidos.getRange(filaPedido, 1, 1, 9).setValues([[
+      fecha, codigo, resumen, num(d.unidades), num(d.subtotal), num(d.descuento), num(d.total), "Pendiente", false,
+    ]]);
+    pedidos.getRange(filaPedido, 9).insertCheckboxes();
+
+    const filas = items.map((it) => [
+      fecha, codigo, txt(it.producto), txt(it.presentacion), num(it.cantidad), num(it.precio), num(it.cantidad) * num(it.precio),
+    ]);
+    detalle.getRange(ultimaFila_(detalle) + 1, 1, filas.length, filas[0].length).setValues(filas);
+
+    return respuesta_({ ok: true });
+  } catch (err) {
+    return respuesta_({ ok: false, error: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** Última fila con código de pedido (columna B), sin contar fórmulas ni casillas vacías. */
+function ultimaFila_(hoja) {
+  const col = hoja.getRange("B1:B" + Math.max(1, hoja.getLastRow())).getValues();
+  for (let i = col.length - 1; i >= 0; i--) if (col[i][0] !== "") return i + 1;
+  return 1;
+}
+
+function doGet() {
+  return respuesta_({ ok: true, mensaje: "Registro de pedidos de ESSENCE by Karina funcionando." });
+}
+
+function respuesta_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}

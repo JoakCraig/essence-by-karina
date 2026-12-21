@@ -694,6 +694,7 @@
         `• ${cant} x ${p.incluye.length && !/^kit\b/i.test(p.nombre) ? "Kit " : ""}${p.nombre}${etiquetaOpcion(p) ? ` (${etiquetaOpcion(p)})` : ""} — ${precio(p.precio * cant)}`,
         ...p.incluye.map((x) => `    – ${x}`),
       ]);
+      const codigo = codigoPedido();
       const msg = [
         "¡Hola Karina! Quiero hacer este pedido:",
         "",
@@ -702,11 +703,48 @@
         `Subtotal: ${precio(t.subtotal)}`,
         t.aplica ? `Descuento ${promo.porcentaje}%: −${precio(t.descuento)}` : null,
         `Total: ${precio(t.total)}`,
+        "",
+        `Pedido N° ${codigo}`,
       ].filter((x) => x !== null).join("\n");
+      registrarPedido(codigo, t);
       contar("pedido-whatsapp", `Pedido enviado (${t.unidades} productos, ${precio(t.total)})`);
       t.items.forEach(({ p }) => contar(`pedido/${slug(p.nombre)}`, `En pedido: ${p.nombre}`));
       window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
     };
+  }
+
+  /** Código corto para identificar el pedido en WhatsApp y en la planilla (ej: "K7F3QX"). */
+  function codigoPedido() {
+    const letras = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sin 0/O ni 1/I para que no se confundan
+    const azar = crypto.getRandomValues(new Uint8Array(6));
+    return Array.from(azar, (n) => letras[n % letras.length]).join("");
+  }
+
+  /**
+   * Anota el pedido en la planilla de pedidos (Apps Script, ver pedidos/LEEME.md).
+   * Se manda en segundo plano: si falla, el pedido por WhatsApp sale igual.
+   */
+  function registrarPedido(codigo, t) {
+    const url = (CFG.PEDIDOS_URL || "").trim();
+    if (!url) return;
+    const datos = JSON.stringify({
+      codigo,
+      unidades: t.unidades,
+      subtotal: t.subtotal,
+      descuento: t.descuento,
+      total: t.total,
+      items: t.items.map(({ p, cant }) => ({
+        producto: `${p.incluye.length && !/^kit\b/i.test(p.nombre) ? "Kit " : ""}${p.nombre}`,
+        presentacion: etiquetaOpcion(p),
+        cantidad: cant,
+        precio: p.precio,
+      })),
+    });
+    try {
+      const cuerpo = new Blob([datos], { type: "text/plain;charset=utf-8" });
+      if (navigator.sendBeacon && navigator.sendBeacon(url, cuerpo)) return;
+    } catch {}
+    fetch(url, { method: "POST", mode: "no-cors", keepalive: true, body: datos }).catch(() => {});
   }
 
   function abrirCarrito(abrir) {
