@@ -740,11 +740,16 @@
         precio: p.precio,
       })),
     });
-    try {
-      const cuerpo = new Blob([datos], { type: "text/plain;charset=utf-8" });
-      if (navigator.sendBeacon && navigator.sendBeacon(url, cuerpo)) return;
-    } catch {}
-    fetch(url, { method: "POST", mode: "no-cors", keepalive: true, body: datos }).catch(() => {});
+    // Sin cookies: si la clienta tiene sesión iniciada en Google (sobre todo con varias cuentas),
+    // Apps Script la manda a elegir cuenta y el pedido no se anota.
+    fetch(url, {
+      method: "POST",
+      mode: "no-cors",
+      credentials: "omit",
+      keepalive: true,
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: datos,
+    }).catch(() => {});
   }
 
   function abrirCarrito(abrir) {
