@@ -29,6 +29,7 @@ data/plantilla-google-sheets.csv Mismos productos, listos para importar a Sheets
 adjuntos/input-2e427cc2-….jpg    Logo oficial (encabezado y pie). Se recorta en círculo por CSS (.logo-marco)
 img/logo.svg                     Ícono de la pestaña: flor simplificada
 img/logo-essence.svg             Versión redibujada anterior, ya no se usa
+img/compartir.jpg                Imagen de vista previa al compartir el link
 ```
 
 ## Actualizar precios
@@ -53,7 +54,7 @@ También se editan ahí la promoción (`promocion.porcentaje`, `promocion.minimo
 2. *Archivo → Compartir → Publicar en la web* → elegir la hoja → formato **CSV** → Publicar.
 3. Copiar el enlace y pegarlo en `SHEET_CSV_URL` dentro de `js/config.js`.
 
-Desde ahí, cualquier cambio en la planilla se ve en el sitio (Google tarda unos minutos en refrescar el CSV publicado). Columnas: `categoria, nombre, descripcion, presentacion, precio, disponible, destacado, imagen, variante, incluye`. La categoría se escribe con su nombre ("Línea Premium"); si se escribe una nueva, se crea sola. `disponible`/`destacado` aceptan `si`/`no`. Si la planilla no responde, el sitio usa `productos.json` como respaldo.
+Desde ahí, cualquier cambio en la planilla se ve en el sitio (Google tarda unos minutos en refrescar el CSV publicado). Columnas: `categoria, nombre, descripcion, presentacion, precio, disponible, destacado, imagen, variante, incluye` y, opcionales, `etiqueta` y `precio_anterior`. La categoría se escribe con su nombre ("Línea Premium"); si se escribe una nueva, se crea sola. `disponible`/`destacado` aceptan `si`/`no`. Si la planilla no responde, el sitio usa `productos.json` como respaldo.
 
 ### Opción C — Excel
 Guardar como **CSV UTF-8** con las mismas columnas, subirlo como `data/productos.csv` y poner `SHEET_CSV_URL: "data/productos.csv"`.
@@ -108,6 +109,39 @@ Si la celda queda vacía, la tarjeta se muestra sin foto.
 - Nombres en minúsculas, sin espacios ni tildes (`agua-rosas.jpg`). GitHub Pages distingue mayúsculas: `Agua.JPG` y `agua.jpg` son archivos distintos. El sitio igual prueba variantes, pero conviene no depender de eso.
 - Usar JPG, PNG o WEBP. Las fotos HEIC del iPhone no se ven en todos los navegadores: exportarlas como JPG.
 - Si la foto está en Drive, tiene que estar compartida como "Cualquier persona con el enlace". Conviene usar fotos horizontales (4:3) y livianas (menos de 300 KB).
+
+## Etiquetas (Nuevo, Oferta, Sin stock…)
+Columna opcional **`etiqueta`** en la planilla (o `"etiqueta"` en `productos.json`). Se escribe el texto tal cual se quiere ver; varias se separan con coma.
+
+| etiqueta | qué hace |
+|---|---|
+| `Nuevo` | etiqueta verde |
+| `Oferta` | etiqueta rosa. Si además se completa **`precio_anterior`**, se muestra "Antes ~~$X~~" sobre el precio (y la etiqueta Oferta aparece sola aunque no se escriba) |
+| `Últimas unidades` | etiqueta naranja |
+| `Sin stock` / `Agotado` | igual que poner `disponible = no` |
+| `Favorito` / `Destacado` | igual que poner `destacado = si` |
+| cualquier otro texto | etiqueta con el color de la marca |
+
+- Como la descripción, alcanza con escribirla en la primera fila del producto.
+- Cada etiqueta en uso aparece como botón de filtro al lado de "Todo" (ej: tocar "Oferta" muestra solo las ofertas).
+- Las columnas `disponible` y `destacado` siguen funcionando igual que antes.
+
+## Sobre Karina
+La sección está al final de `index.html` (buscar `id="sobre"`): el texto se edita ahí. Para poner una foto de Karina, subir `img/karina.jpg`; si no está, se muestra el logo.
+
+## Instagram
+Escribir el usuario en `INSTAGRAM` dentro de `js/config.js` (ej: `"@essencebykarina"`). Aparecen el botón del encabezado, el de la sección "Sobre Karina" y el enlace del pie. Si queda vacío, no se muestran.
+
+## Vista previa al compartir el link
+Al pegar el link en WhatsApp, Instagram o Facebook se ve `img/compartir.jpg` (1200×630) con el título y la descripción de las etiquetas `og:` de `index.html`. WhatsApp guarda la vista previa un tiempo: si se cambia la imagen, subirle el número `?v=` en esas etiquetas.
+
+## Estadísticas de visitas (gratis)
+Con [GoatCounter](https://www.goatcounter.com), sin cookies ni avisos de privacidad:
+1. Crear una cuenta gratis en goatcounter.com y elegir un código (ej: `essence-karina`).
+2. Escribir ese código en `GOATCOUNTER` dentro de `js/config.js`.
+3. Ver las estadísticas en `https://CODIGO.goatcounter.com`.
+
+Además de las visitas, se cuentan: `visto/…` (producto que estuvo a la vista al menos 1,5 s), `carrito/…` (agregado al carrito), `pedido/…` (enviado en un pedido), `busqueda/…` (lo que se buscó) y los toques en los botones de WhatsApp e Instagram. En el panel salen ordenados de más a menos.
 
 ## WhatsApp
 El botón "Enviar pedido" abre WhatsApp (sirve igual para WhatsApp Business) con el pedido ya escrito. Se activa poniendo el número en `WHATSAPP` dentro de `js/config.js`, con código de país y sin `+` ni espacios (ej: `5493511234567`).

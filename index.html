@@ -6,11 +6,31 @@
   <title>ESSENCE by Karina · Cosmética Natural</title>
   <meta name="description" content="Catálogo y lista de precios de ESSENCE by Karina, cosmética natural artesanal." />
   <meta name="theme-color" content="#f3f8fb" />
+  <link rel="canonical" href="https://essence-by-karina.com/" />
+
+  <!-- Vista previa al compartir el link (WhatsApp, Instagram, Facebook…).
+       WhatsApp guarda la vista previa un tiempo: si se cambia la imagen, cambiarle el nombre o el ?v=. -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ESSENCE by Karina" />
+  <meta property="og:locale" content="es_UY" />
+  <meta property="og:url" content="https://essence-by-karina.com/" />
+  <meta property="og:title" content="ESSENCE by Karina · Cosmética Natural" />
+  <meta property="og:description" content="Cosmética natural y artesanal. Mirá el catálogo con precios y hacé tu pedido por WhatsApp. 10% off llevando 3 o más productos." />
+  <meta property="og:image" content="https://essence-by-karina.com/img/compartir.jpg?v=1" />
+  <meta property="og:image:secure_url" content="https://essence-by-karina.com/img/compartir.jpg?v=1" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Logo de ESSENCE by Karina, cosmética natural" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ESSENCE by Karina · Cosmética Natural" />
+  <meta name="twitter:description" content="Cosmética natural y artesanal. Catálogo con precios y pedidos por WhatsApp." />
+  <meta name="twitter:image" content="https://essence-by-karina.com/img/compartir.jpg?v=1" />
   <link rel="icon" href="img/logo.svg?v=4" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=9" />
+  <link rel="stylesheet" href="css/styles.css?v=10" />
 </head>
 <body>
   <header class="hero">
@@ -22,6 +42,13 @@
       </h1>
       <p class="lema" id="lema">Cosmética natural, hecha con amor</p>
       <p class="actualizado" id="actualizado"></p>
+      <nav class="hero-links" aria-label="Más sobre ESSENCE">
+        <a class="hero-link" href="#sobre">Conocé a Karina</a>
+        <a class="hero-link hero-instagram" data-instagram href="#" target="_blank" rel="noopener" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" class="relleno"/></svg>
+          <span>Instagram</span>
+        </a>
+      </nav>
     </div>
   </header>
 
@@ -68,13 +95,43 @@
     </div>
   </main>
 
+  <!-- Sobre Karina: el texto se edita acá mismo. La foto es opcional: guardarla como img/karina.jpg
+       (vertical u horizontal, liviana). Si no existe, se muestra el logo en su lugar. -->
+  <section class="sobre" id="sobre" aria-labelledby="sobre-titulo">
+    <div class="sobre-inner">
+      <figure class="sobre-foto">
+        <img class="sobre-img" src="img/karina.jpg" alt="Karina, creadora de ESSENCE" loading="lazy"
+             onerror="this.parentElement.classList.add('sin-foto'); this.remove();" />
+        <span class="logo-marco sobre-logo" aria-hidden="true">
+          <img src="adjuntos/input-2e427cc2-09b8-4311-9422-e8a7222595a4.jpg" alt="" width="1280" height="955" loading="lazy" />
+        </span>
+      </figure>
+      <div class="sobre-texto">
+        <p class="sobre-antetitulo">Sobre Karina</p>
+        <h2 id="sobre-titulo">Hecho a mano, con tiempo y con amor</h2>
+        <p>ESSENCE nació de las ganas de cuidarnos con lo que da la naturaleza. Cada producto lo preparo yo, en pequeñas tandas, eligiendo ingredientes nobles: aceites vegetales, mantecas, hidrolatos y arcillas.</p>
+        <p>Sin apuros y sin químicos agresivos, para que cada crema, agua floral o jabón llegue a tus manos fresco y hecho como me gusta usarlo a mí.</p>
+        <ul class="sobre-valores">
+          <li><strong>Natural</strong><span>Ingredientes de origen vegetal y mineral.</span></li>
+          <li><strong>Artesanal</strong><span>Elaborado a mano, en tandas chicas.</span></li>
+          <li><strong>Libre de crueldad</strong><span>Nunca probado en animales.</span></li>
+        </ul>
+        <p class="sobre-firma">— Karina</p>
+        <a class="btn-instagram" data-instagram href="#" target="_blank" rel="noopener" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" class="relleno"/></svg>
+          <span>Seguime en Instagram <span data-instagram-usuario></span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
   <footer class="pie">
     <span class="logo-marco pie-logo">
       <img src="adjuntos/input-2e427cc2-09b8-4311-9422-e8a7222595a4.jpg" alt="essence by Karina" width="1280" height="955" loading="lazy" />
     </span>
     <p class="pie-lema">Cosmética natural · Artesanal · Libre de crueldad</p>
     <p class="promo-texto pie-promo"></p>
-    <p><a id="link-instagram" href="#" target="_blank" rel="noopener" hidden></a></p>
+    <p><a class="pie-instagram" id="link-instagram" data-instagram href="#" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" class="relleno"/></svg><span data-instagram-usuario>Instagram</span></a></p>
     <p class="pie-legal">© <span id="anio"></span> ESSENCE by Karina. Precios sujetos a modificación sin previo aviso.</p>
   </footer>
 
@@ -120,7 +177,7 @@
   </aside>
 
   <!-- Al cambiar CSS/JS, subir el número de ?v= para que los celulares no usen la versión vieja en caché. -->
-  <script src="js/config.js?v=3"></script>
-  <script src="js/app.js?v=9"></script>
+  <script src="js/config.js?v=4"></script>
+  <script src="js/app.js?v=10"></script>
 </body>
 </html>

@@ -154,8 +154,44 @@
           incluye: listaIncluye(p.incluye),
           disponible: p.disponible !== false,
           destacado: !!p.destacado,
+          precioAnterior: typeof p.precioAnterior === "number" ? p.precioAnterior : aNumero(p.precioAnterior),
         };
-      });
+      })
+      .map(aplicarEtiquetas);
+  }
+
+  /**
+   * Etiquetas de la columna "etiqueta". Se adaptan a lo que ya existía:
+   *  - "Sin stock" / "Agotado" equivale a disponible = no (se muestra igual que antes).
+   *  - "Favorito" / "Destacado" equivale a destacado = si.
+   *  - Si hay precio_anterior mayor al precio, se agrega "Oferta" sola.
+   *  - Cualquier otro texto ("Nuevo", "Oferta", "Edición limitada"…) se muestra como etiqueta
+   *    y aparece un botón para filtrar por ella junto a las categorías.
+   */
+  function aplicarEtiquetas(p) {
+    const etiquetas = [];
+    let { disponible, destacado } = p;
+    const lista = Array.isArray(p.etiquetas) ? p.etiquetas : String(p.etiqueta || "").split(/[,;\n]/);
+    for (const raw of lista) {
+      const t = String(raw).trim();
+      if (!t) continue;
+      const n = normalizar(t);
+      if (/^(sin stock|agotad[oa]s?)$/.test(n)) disponible = false;
+      else if (/^(favorit[oa]|destacad[oa])$/.test(n)) destacado = true;
+      else if (!etiquetas.some((x) => normalizar(x) === n)) etiquetas.push(t.charAt(0).toUpperCase() + t.slice(1));
+    }
+    const enOferta = typeof p.precioAnterior === "number" && typeof p.precio === "number" && p.precioAnterior > p.precio;
+    if (enOferta && !etiquetas.some((x) => normalizar(x) === "oferta")) etiquetas.push("Oferta");
+    return { ...p, disponible, destacado, etiquetas, precioAnterior: enOferta ? p.precioAnterior : null };
+  }
+
+  /** Clase de color para cada etiqueta conocida; las demás usan el color general. */
+  function claseEtiqueta(t) {
+    const n = normalizar(t);
+    if (/oferta|promo|descuento|liquida/.test(n)) return "badge-oferta";
+    if (/nuev|novedad|lanzamiento/.test(n)) return "badge-nuevo";
+    if (/ultim|poc[oa]s/.test(n)) return "badge-ultimas";
+    return "";
   }
 
   /* ---------- Kits ---------- */
@@ -218,7 +254,7 @@
       const key = slug(`${p.categoria} ${p.nombre}`);
       let g = grupos.get(key);
       if (!g) {
-        g = { key, categoria: p.categoria, nombre: p.nombre, descripcion: "", imagen: "", destacado: false, esKit: false, opciones: [] };
+        g = { key, categoria: p.categoria, nombre: p.nombre, descripcion: "", imagen: "", destacado: false, esKit: false, etiquetas: [], opciones: [] };
         grupos.set(key, g);
       }
       g.opciones.push(p);
@@ -226,6 +262,8 @@
       if (!g.imagen) g.imagen = p.imagen;
       if (p.destacado) g.destacado = true;
       if (p.incluye.length) g.esKit = true;
+      // Como la descripción, la etiqueta puede ir solo en la primera fila y vale para todo el producto.
+      for (const t of p.etiquetas) if (!g.etiquetas.some((x) => normalizar(x) === normalizar(t))) g.etiquetas.push(t);
     }
     return grupos;
   }
@@ -289,6 +327,10 @@
           precio: aNumero(f.precio),
           disponible: siNo(f.disponible, true),
           destacado: siNo(f.destacado, false),
+          // Etiquetas libres ("Nuevo", "Oferta", "Últimas unidades"…). Varias se separan con coma.
+          etiqueta: f.etiqueta || f.etiquetas || "",
+          // Precio tachado para mostrar una oferta (opcional).
+          precioAnterior: aNumero(f.precio_anterior || f.precioanterior || f.antes),
           imagen: f.imagen || f.foto || "",
           // Si "incluye" tiene algo, la fila es un kit (ver listaIncluye).
           incluye: f.incluye || f.contenido || "",
@@ -367,11 +409,19 @@
       const d = new Date(negocio.actualizado + "T12:00:00");
       $("#actualizado").textContent = "Precios actualizados al " + d.toLocaleDateString(CFG.LOCALE || "es-AR", { day: "numeric", month: "long", year: "numeric" });
     }
-    if (negocio.instagram) {
-      const a = $("#link-instagram");
-      a.href = `https://instagram.com/${negocio.instagram.replace(/^@/, "")}`;
-      a.textContent = "@" + negocio.instagram.replace(/^@/, "");
-      a.hidden = false;
+    // Instagram: acepta "@usuario", "usuario" o el enlace completo.
+    const ig = String(CFG.INSTAGRAM || negocio.instagram || "")
+      .trim()
+      .replace(/^https?:\/\/(www\.)?instagram\.com\//i, "")
+      .replace(/^@/, "")
+      .replace(/[/?#].*$/, "");
+    if (ig) {
+      $$("[data-instagram]").forEach((a) => {
+        a.href = `https://www.instagram.com/${ig}/`;
+        const usuario = $("[data-instagram-usuario]", a);
+        if (usuario) usuario.textContent = "@" + ig;
+        a.hidden = false;
+      });
     }
     const wa = (CFG.WHATSAPP || negocio.whatsapp || "").replace(/\D/g, "");
     if (wa) {
@@ -393,7 +443,20 @@
     const cats = categoriasConProductos();
     $("#nav-categorias").innerHTML =
       `<button class="chip ${state.categoria === "todas" ? "activo" : ""}" data-cat="todas">Todo</button>` +
+      etiquetasUsadas()
+        .map((t) => {
+          const id = "etq:" + normalizar(t);
+          return `<button class="chip chip-etiqueta ${claseEtiqueta(t)} ${state.categoria === id ? "activo" : ""}" data-cat="${esc(id)}">${esc(t)}</button>`;
+        })
+        .join("") +
       cats.map((c) => `<button class="chip ${state.categoria === c.id ? "activo" : ""}" data-cat="${esc(c.id)}">${esc(c.nombre)}</button>`).join("");
+  }
+
+  /** Etiquetas que tiene algún producto (para los botones de filtro). */
+  function etiquetasUsadas() {
+    const vistas = new Map();
+    for (const g of state.grupos.values()) for (const t of g.etiquetas) if (!vistas.has(normalizar(t))) vistas.set(normalizar(t), t);
+    return [...vistas.values()];
   }
 
   function categoriasConProductos() {
@@ -403,7 +466,8 @@
 
   function renderCatalogo() {
     const q = normalizar(state.filtro).trim();
-    const cats = categoriasConProductos().filter((c) => state.categoria === "todas" || c.id === state.categoria);
+    const porEtiqueta = state.categoria.startsWith("etq:") ? state.categoria.slice(4) : null;
+    const cats = categoriasConProductos().filter((c) => state.categoria === "todas" || porEtiqueta || c.id === state.categoria);
     let total = 0;
 
     const html = cats
@@ -411,7 +475,8 @@
         const prods = [...state.grupos.values()].filter(
           (g) =>
             g.categoria === c.id &&
-            (!q || normalizar(`${g.nombre} ${g.descripcion} ${c.nombre} ${g.opciones.map((o) => `${etiquetaOpcion(o)} ${o.incluye.join(" ")}`).join(" ")}`).includes(q))
+            (!porEtiqueta || g.etiquetas.some((t) => normalizar(t) === porEtiqueta)) &&
+            (!q || normalizar(`${g.nombre} ${g.descripcion} ${c.nombre} ${g.etiquetas.join(" ")} ${g.opciones.map((o) => `${etiquetaOpcion(o)} ${o.incluye.join(" ")}`).join(" ")}`).includes(q))
         );
         if (!prods.length) return "";
         total += prods.length;
@@ -433,6 +498,7 @@
     $("#catalogo").innerHTML =
       html || `<p class="vacio">No encontramos productos para “${esc(state.filtro)}”.</p>`;
     $("#contador").textContent = `${total} producto${total === 1 ? "" : "s"}`;
+    observarTarjetas();
   }
 
   function imagenHTML(src, alt) {
@@ -481,10 +547,13 @@
     const ahorro = separado && separado > sel.precio ? separado - sel.precio : 0;
 
     return `
-      <li class="producto ${todoAgotado ? "agotado" : ""} ${g.destacado ? "destacado" : ""} ${g.esKit ? "kit" : ""}" data-grupo="${esc(g.key)}">
-        ${g.destacado ? `<span class="badge">Favorito</span>` : ""}
-        ${!sel.disponible && !todoAgotado ? `<span class="badge badge-gris">Sin stock en esta opción</span>` : ""}
-        ${todoAgotado ? `<span class="badge badge-gris">Sin stock</span>` : ""}
+      <li class="producto ${g.etiquetas.length || g.destacado || !sel.disponible ? "con-badges" : ""} ${todoAgotado ? "agotado" : ""} ${g.destacado ? "destacado" : ""} ${g.esKit ? "kit" : ""}" data-grupo="${esc(g.key)}">
+        <div class="badges">
+          ${todoAgotado ? `<span class="badge badge-gris">Sin stock</span>` : ""}
+          ${!sel.disponible && !todoAgotado ? `<span class="badge badge-gris">Sin stock en esta opción</span>` : ""}
+          ${g.etiquetas.map((t) => `<span class="badge ${claseEtiqueta(t)}">${esc(t)}</span>`).join("")}
+          ${g.destacado ? `<span class="badge">Favorito</span>` : ""}
+        </div>
         ${imagenHTML(sel.imagen || g.imagen, g.nombre)}
         <div class="producto-info">
           ${g.esKit ? `<span class="kit-etiqueta">Kit</span>` : ""}
@@ -506,6 +575,7 @@
           <span class="precio" aria-live="polite">
             ${variosPrecios ? `<small class="precio-de">${esc(etiquetaOpcion(sel))}</small>` : ""}
             ${ahorro ? `<small class="kit-separado">Por separado <s>${precio(separado)}</s></small>` : ""}
+            ${!ahorro && sel.precioAnterior ? `<small class="precio-antes">Antes <s>${precio(sel.precioAnterior)}</s></small>` : ""}
             ${precio(sel.precio)}
             ${ahorro ? `<small class="kit-ahorro">Ahorrás ${precio(ahorro)}</small>` : ""}
           </span>
@@ -633,6 +703,8 @@
         t.aplica ? `Descuento ${promo.porcentaje}%: −${precio(t.descuento)}` : null,
         `Total: ${precio(t.total)}`,
       ].filter((x) => x !== null).join("\n");
+      contar("pedido-whatsapp", `Pedido enviado (${t.unidades} productos, ${precio(t.total)})`);
+      t.items.forEach(({ p }) => contar(`pedido/${slug(p.nombre)}`, `En pedido: ${p.nombre}`));
       window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
     };
   }
@@ -655,6 +727,77 @@
   function ocultarToast() {
     clearTimeout(toastTimer);
     $("#toast").classList.remove("visible");
+  }
+
+  /* ---------- Estadísticas de visitas (GoatCounter, gratis) ---------- */
+
+  /**
+   * Si GOATCOUNTER está configurado en js/config.js, se cuentan las visitas a la página y además:
+   *  - visto/…     un producto que estuvo a la vista al menos 1,5 segundos (una vez por visita)
+   *  - carrito/…   un producto agregado al carrito
+   *  - pedido/…    un producto que se envió en un pedido por WhatsApp
+   *  - busqueda/…  lo que se escribió en el buscador
+   *  - consulta-whatsapp, instagram, pedido-whatsapp: toques en esos botones
+   * Todo se ve en el panel de GoatCounter, ordenado de más a menos.
+   */
+  function iniciarEstadisticas() {
+    const codigo = String(CFG.GOATCOUNTER || "").trim();
+    if (!codigo || /^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname) || location.protocol === "file:") return;
+    const s = document.createElement("script");
+    s.async = true;
+    s.src = "https://gc.zgo.at/count.js";
+    s.dataset.goatcounter = /^https?:/.test(codigo) ? codigo : `https://${codigo}.goatcounter.com/count`;
+    document.head.appendChild(s);
+  }
+
+  const pendientes = [];
+  function contar(path, title) {
+    if (!CFG.GOATCOUNTER) return;
+    const enviar = () => window.goatcounter.count({ path, title, event: true });
+    if (window.goatcounter?.count) enviar();
+    else if (pendientes.push(enviar) === 1) {
+      // count.js todavía no cargó: se reintenta unos segundos.
+      let intentos = 0;
+      const t = setInterval(() => {
+        if (window.goatcounter?.count) { clearInterval(t); pendientes.splice(0).forEach((f) => f()); }
+        else if (++intentos > 20) { clearInterval(t); pendientes.length = 0; }
+      }, 500);
+    }
+  }
+
+  const vistos = new Set();
+  const timersVista = new Map();
+  const observador =
+    "IntersectionObserver" in window
+      ? new IntersectionObserver(
+          (entradas) => {
+            for (const e of entradas) {
+              const key = e.target.dataset.grupo;
+              if (e.isIntersecting) {
+                if (vistos.has(key) || timersVista.has(key)) continue;
+                timersVista.set(key, setTimeout(() => {
+                  timersVista.delete(key);
+                  vistos.add(key);
+                  observador.unobserve(e.target);
+                  const g = state.grupos.get(key);
+                  if (g) contar(`visto/${slug(g.nombre)}`, `Visto: ${g.nombre}`);
+                }, 1500));
+              } else {
+                clearTimeout(timersVista.get(key));
+                timersVista.delete(key);
+              }
+            }
+          },
+          { threshold: 0.6 }
+        )
+      : null;
+
+  function observarTarjetas() {
+    if (!observador || !CFG.GOATCOUNTER) return;
+    observador.disconnect();
+    timersVista.forEach(clearTimeout);
+    timersVista.clear();
+    $$("#catalogo .producto").forEach((li) => { if (!vistos.has(li.dataset.grupo)) observador.observe(li); });
   }
 
   /* ---------- Eventos ---------- */
@@ -692,6 +835,16 @@
       clearTimeout(t);
       t = setTimeout(() => { state.filtro = e.target.value; renderCatalogo(); }, 120);
     });
+    // Qué buscan las clientas (se cuenta al terminar de escribir, no letra por letra).
+    let tBusqueda;
+    $("#buscar").addEventListener("input", (e) => {
+      clearTimeout(tBusqueda);
+      const q = normalizar(e.target.value).trim();
+      if (q.length >= 3) tBusqueda = setTimeout(() => contar(`busqueda/${slug(q)}`, `Búsqueda: ${q}`), 1500);
+    });
+
+    $("#btn-consulta").addEventListener("click", () => contar("consulta-whatsapp", "Botón de consultas por WhatsApp"));
+    $$("[data-instagram]").forEach((a) => a.addEventListener("click", () => contar("instagram", "Botón de Instagram")));
 
     // "Ver más" / "Ver menos" de las descripciones largas.
     $("#catalogo").addEventListener("click", (e) => {
@@ -716,6 +869,7 @@
       tmp.innerHTML = tarjeta(g);
       const nuevo = tmp.firstElementChild;
       li.replaceWith(nuevo);
+      observarTarjetas();
       $$(".opcion", nuevo).find((x) => x.dataset.opcion === b.dataset.opcion)?.focus();
     });
 
@@ -727,7 +881,11 @@
       const suma = b.dataset.acc === "mas";
       const desdeCarrito = !!b.closest(".carrito"); // antes de re-renderizar (el botón se reemplaza)
       cambiarCantidad(id, suma ? 1 : -1);
-      if (suma && !desdeCarrito) mostrarToast(id);
+      if (suma && !desdeCarrito) {
+        mostrarToast(id);
+        const p = state.data.productos.find((x) => x.id === id);
+        if (p) contar(`carrito/${slug(p.nombre)}`, `Agregado al carrito: ${p.nombre}`);
+      }
     });
 
     $$("[data-abrir-carrito]").forEach((el) => el.addEventListener("click", () => abrirCarrito(true)));
@@ -752,6 +910,7 @@
       return;
     }
     state.grupos = agruparProductos(state.data.productos);
+    iniciarEstadisticas();
     renderNegocio();
     renderNav();
     renderCatalogo();

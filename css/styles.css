@@ -267,10 +267,20 @@ main { max-width: 1180px; margin: 0 auto; padding: 8px 20px 80px; }
   padding: 3px 10px;
   border-radius: 999px;
 }
-.badge {
+.badges {
   position: absolute;
   top: 16px;
   right: 16px;
+  left: 16px;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  pointer-events: none;
+}
+.badges:empty { display: none; }
+.badge {
   font-size: 0.65rem;
   letter-spacing: 0.15em;
   text-transform: uppercase;
@@ -279,8 +289,22 @@ main { max-width: 1180px; margin: 0 auto; padding: 8px 20px 80px; }
   background: var(--dorado);
   color: var(--blanco);
 }
+.badge { box-shadow: 0 2px 8px -2px rgba(31, 78, 104, 0.35); }
 .badge-gris { background: var(--texto-suave); }
-.badge + .badge { top: 44px; }
+.badge-nuevo { background: #2f8f6b; }
+.badge-oferta { background: #c2456b; }
+.badge-ultimas { background: #c27a2c; }
+/* Sin foto, las etiquetas no deben tapar el título */
+.producto.con-badges:not(:has(.producto-img)) .producto-info { padding-top: 22px; }
+.precio-antes { display: block; font-size: 0.8rem; color: var(--texto-suave); font-family: var(--sans); font-weight: 400; }
+.chip-etiqueta { font-weight: 500; }
+.chip-etiqueta.badge-nuevo, .chip-etiqueta.badge-oferta, .chip-etiqueta.badge-ultimas { background: transparent; }
+.chip-etiqueta.badge-nuevo { color: #2f8f6b; border-color: #2f8f6b; }
+.chip-etiqueta.badge-oferta { color: #c2456b; border-color: #c2456b; }
+.chip-etiqueta.badge-ultimas { color: #c27a2c; border-color: #c27a2c; }
+.chip-etiqueta.activo.badge-nuevo { background: #2f8f6b; color: #fff; }
+.chip-etiqueta.activo.badge-oferta { background: #c2456b; color: #fff; }
+.chip-etiqueta.activo.badge-ultimas { background: #c27a2c; color: #fff; }
 
 /* Selector de tamaño / variante */
 .opciones { margin-top: 14px; }
@@ -377,6 +401,74 @@ main { max-width: 1180px; margin: 0 auto; padding: 8px 20px 80px; }
 .cantidad button:hover { background: var(--salvia); color: var(--blanco); }
 .cantidad span { min-width: 22px; text-align: center; font-weight: 500; }
 .vacio { text-align: center; color: var(--texto-suave); padding: 60px 0; font-family: var(--serif); font-size: 1.3rem; }
+
+/* ---------- Enlaces del encabezado ---------- */
+.hero-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.hero-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1px solid var(--salvia-claro);
+  border-radius: 999px;
+  color: var(--salvia-osc);
+  text-decoration: none;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  background: rgba(255, 255, 255, 0.6);
+  transition: background 0.2s, border-color 0.2s;
+}
+.hero-link:hover { background: var(--blanco); border-color: var(--salvia); }
+.hero-link svg, .btn-instagram svg, .pie-instagram svg {
+  width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8;
+}
+.hero-link svg .relleno, .btn-instagram svg .relleno, .pie-instagram svg .relleno { fill: currentColor; stroke: none; }
+
+/* ---------- Sobre Karina ---------- */
+.sobre { padding: 72px 20px; background: var(--blanco); border-top: 1px solid var(--borde); scroll-margin-top: 0; }
+.sobre-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 48px;
+  align-items: center;
+}
+.sobre-foto { margin: 0; position: relative; }
+.sobre-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 200px 200px var(--radio) var(--radio);
+  box-shadow: var(--sombra);
+}
+.sobre-logo { display: none; width: min(300px, 80%); box-shadow: 0 14px 34px -6px rgba(31, 78, 104, 0.45); }
+.sobre-foto.sin-foto .sobre-logo { display: block; }
+.sobre-antetitulo { margin: 0 0 6px; font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--salvia); }
+.sobre h2 { margin: 0 0 18px; font-family: var(--serif); font-weight: 500; font-size: clamp(2rem, 4vw, 2.6rem); line-height: 1.1; color: var(--salvia-osc); }
+.sobre-texto > p { margin: 0 0 14px; }
+.sobre-valores { list-style: none; margin: 24px 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.sobre-valores li { padding: 14px; border: 1px solid var(--borde); border-radius: 14px; background: var(--crema); }
+.sobre-valores strong { display: block; font-family: var(--serif); font-size: 1.2rem; font-weight: 600; color: var(--salvia-osc); }
+.sobre-valores span { font-size: 0.82rem; color: var(--texto-suave); }
+.sobre-firma { font-family: var(--serif); font-style: italic; font-size: 1.4rem; color: var(--salvia); }
+.btn-instagram {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 500;
+  background: linear-gradient(45deg, #f9a03f, #e1306c 45%, #833ab4);
+  box-shadow: 0 10px 24px -10px rgba(225, 48, 108, 0.7);
+  transition: transform 0.2s;
+}
+.btn-instagram:hover { transform: translateY(-2px); }
+.pie-instagram { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
 
 /* ---------- Pie ---------- */
 .pie {
@@ -611,12 +703,19 @@ main { max-width: 1180px; margin: 0 auto; padding: 8px 20px 80px; }
   .toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
   .pie { padding-bottom: 110px; } /* que el botón flotante no tape el pie */
 }
+@media (max-width: 760px) {
+  .sobre { padding: 52px 18px; }
+  .sobre-inner { grid-template-columns: 1fr; gap: 28px; }
+  .sobre-foto { max-width: 320px; margin: 0 auto; width: 100%; }
+  .sobre-texto { text-align: center; }
+  .sobre-valores { grid-template-columns: 1fr; text-align: left; }
+}
 
 /* ---------- Impresión (lista de precios en papel/PDF) ---------- */
 @media print {
   .desc-larga .desc-resto { display: block; }
   .desc-toggle { display: none; }
-  .barra, .btn-carrito, .btn-consulta, .toast, .carrito, .carrito-fondo, .btn-agregar, .cantidad, .contador { display: none !important; }
+  .sobre, .hero-links, .barra, .btn-carrito, .btn-consulta, .toast, .carrito, .carrito-fondo, .btn-agregar, .cantidad, .contador { display: none !important; }
   body { background: #fff; }
   .hero { padding: 20px; }
   .logo-img { width: 140px; box-shadow: none; animation: none; }
