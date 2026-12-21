@@ -21,3 +21,7 @@ Si más adelante se cambia el código, hay que hacer *Implementar → Gestionar 
 ## Aviso por mail
 
 Con cada pedido nuevo llega un mail con el código, los productos y el total. Por defecto va a la cuenta dueña de la planilla; para mandarlo a otros mails, escribirlos en `AVISO_EMAILS` al principio del código (separados por coma). Para probarlo, elegir la función **probarAviso** y tocar **Ejecutar**.
+
+## Resumen semanal
+
+Cada lunes a las 9 llega un mail con los pedidos de la semana, lo concretado, lo más vendido, los pendientes viejos y los concretados sin pagar. Se activa una sola vez eligiendo **activarResumenSemanal** y tocando **Ejecutar**. Para recibirlo en el momento, ejecutar **enviarResumenSemanal**. Va a los mismos mails que el aviso.

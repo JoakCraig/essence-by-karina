@@ -161,6 +161,82 @@ function probarAviso() {
   });
 }
 
+/**
+ * Resumen semanal por mail (lunes de mañana).
+ * Para activarlo: elegir "activarResumenSemanal" arriba y tocar Ejecutar (una sola vez).
+ * Para verlo ya: elegir "enviarResumenSemanal" y tocar Ejecutar.
+ */
+function activarResumenSemanal() {
+  ScriptApp.getProjectTriggers()
+    .filter((t) => t.getHandlerFunction() === "enviarResumenSemanal")
+    .forEach((t) => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger("enviarResumenSemanal")
+    .timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(9).create();
+}
+
+function enviarResumenSemanal() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const para = AVISO_EMAILS.trim() || Session.getEffectiveUser().getEmail();
+  if (!para) return;
+  const zona = ss.getSpreadsheetTimeZone();
+  const plata = (n) => "$ " + Math.round(n).toLocaleString("es-UY");
+  const dia = (f) => Utilities.formatDate(f, zona, "dd/MM");
+
+  const hasta = new Date();
+  const desde = new Date(hasta.getTime() - 7 * 24 * 3600 * 1000);
+  const inicioMes = new Date(hasta.getFullYear(), hasta.getMonth(), 1);
+
+  const pedidos = ss.getSheetByName("Pedidos").getDataRange().getValues().slice(1)
+    .filter((r) => r[1] !== "" && r[0] instanceof Date)
+    .map((r) => ({ fecha: r[0], codigo: r[1], resumen: r[2], unidades: Number(r[3]) || 0, total: Number(r[6]) || 0, estado: r[7] || "Pendiente", pagado: r[8] === true }));
+
+  const semana = pedidos.filter((p) => p.fecha >= desde);
+  const sumar = (lista) => lista.reduce((a, p) => a + p.total, 0);
+  const deEstado = (lista, e) => lista.filter((p) => p.estado === e);
+  const concretadosSemana = deEstado(semana, "Concretado");
+  const concretadosMes = deEstado(pedidos.filter((p) => p.fecha >= inicioMes), "Concretado");
+
+  const detalle = ss.getSheetByName("Detalle").getDataRange().getValues().slice(1)
+    .filter((r) => r[0] instanceof Date && r[0] >= desde && r[7] === "Concretado");
+  const porProducto = {};
+  detalle.forEach((r) => { porProducto[r[2]] = (porProducto[r[2]] || 0) + (Number(r[4]) || 0); });
+  const top = Object.entries(porProducto).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+  const viejos = deEstado(pedidos, "Pendiente").filter((p) => p.fecha < new Date(hasta.getTime() - 3 * 24 * 3600 * 1000));
+  const sinCobrar = deEstado(pedidos, "Concretado").filter((p) => !p.pagado);
+
+  const l = [
+    "Resumen de la semana (" + dia(desde) + " al " + dia(hasta) + ")",
+    "",
+    "Pedidos desde la web: " + semana.length + " (" + plata(sumar(semana)) + ")",
+    "Concretados: " + concretadosSemana.length + " · " + plata(sumar(concretadosSemana)),
+    "Cancelados: " + deEstado(semana, "Cancelado").length,
+    "Todavía pendientes: " + deEstado(semana, "Pendiente").length,
+    "",
+    "En lo que va del mes: " + concretadosMes.length + " ventas concretadas · " + plata(sumar(concretadosMes)),
+  ];
+  if (top.length) {
+    l.push("", "Lo más vendido de la semana:");
+    top.forEach(([nombre, cant]) => l.push("• " + nombre + ": " + cant));
+  }
+  if (viejos.length) {
+    l.push("", "Pendientes de hace más de 3 días (¿se concretaron?):");
+    viejos.slice(0, 15).forEach((p) => l.push("• " + p.codigo + " · " + dia(p.fecha) + " · " + plata(p.total)));
+  }
+  if (sinCobrar.length) {
+    l.push("", "Concretados sin marcar como pagados:");
+    sinCobrar.slice(0, 15).forEach((p) => l.push("• " + p.codigo + " · " + dia(p.fecha) + " · " + plata(p.total)));
+  }
+  l.push("", "Planilla: " + ss.getUrl());
+
+  MailApp.sendEmail({
+    to: para,
+    subject: "Resumen semanal · " + concretadosSemana.length + " ventas · " + plata(sumar(concretadosSemana)) + " · ESSENCE by Karina",
+    body: l.join("\n"),
+    name: "ESSENCE by Karina",
+  });
+}
+
 /** Última fila con código de pedido (columna B), sin contar fórmulas ni casillas vacías. */
 function ultimaFila_(hoja) {
   const col = hoja.getRange("B1:B" + Math.max(1, hoja.getLastRow())).getValues();
