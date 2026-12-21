@@ -17,6 +17,10 @@ window.ESSENCE_CONFIG = {
   // Si está vacío, se usa el de productos.json; si ambos están vacíos, se oculta el botón de pedido.
   WHATSAPP: "59899743424",
 
+  // Registro de pedidos: enlace de la "aplicación web" de Apps Script de la planilla de pedidos
+  // (ver pedidos/LEEME.md). Si está vacío, los pedidos solo van por WhatsApp, sin anotarse.
+  PEDIDOS_URL: "",
+
   // Carpeta donde se guardan las fotos cuando en la columna "imagen" se escribe solo el nombre del archivo.
   CARPETA_IMAGENES: "img/productos/",
 
