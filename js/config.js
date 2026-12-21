@@ -20,6 +20,14 @@ window.ESSENCE_CONFIG = {
   // Carpeta donde se guardan las fotos cuando en la columna "imagen" se escribe solo el nombre del archivo.
   CARPETA_IMAGENES: "img/productos/",
 
+  // Instagram: "@usuario", "usuario" o el enlace del perfil. Si está vacío, los botones de Instagram no aparecen.
+  INSTAGRAM: "essence.bykarina",
+
+  // Estadísticas de visitas gratis con GoatCounter (https://www.goatcounter.com):
+  // crear la cuenta, elegir un código (ej: "essence-karina") y escribirlo acá.
+  // El panel queda en https://CODIGO.goatcounter.com. Si está vacío, no se cuenta nada.
+  GOATCOUNTER: "",
+
   MONEDA: "ARS",
   LOCALE: "es-AR",
 };
