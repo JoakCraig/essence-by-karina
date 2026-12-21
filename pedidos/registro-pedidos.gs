@@ -14,6 +14,10 @@
 
 const ESTADOS = ["Pendiente", "Concretado", "Cancelado"];
 
+// Mails que reciben el aviso de cada pedido nuevo, separados por coma.
+// Si queda vacío, el aviso va a la cuenta dueña de la planilla.
+const AVISO_EMAILS = "";
+
 function configurar() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   ss.setSpreadsheetTimeZone("America/Montevideo");
@@ -106,12 +110,55 @@ function doPost(e) {
     ]);
     detalle.getRange(ultimaFila_(detalle) + 1, 1, filas.length, filas[0].length).setValues(filas);
 
+    try {
+      avisarPorMail_(ss, { codigo, fecha, resumen, unidades: num(d.unidades), subtotal: num(d.subtotal), descuento: num(d.descuento), total: num(d.total) });
+    } catch (errMail) {
+      console.error("No se pudo mandar el aviso por mail: " + errMail);
+    }
+
     return respuesta_({ ok: true });
   } catch (err) {
     return respuesta_({ ok: false, error: String(err) });
   } finally {
     lock.releaseLock();
   }
+}
+
+/** Manda un mail con el pedido nuevo. */
+function avisarPorMail_(ss, p) {
+  const para = AVISO_EMAILS.trim() || Session.getEffectiveUser().getEmail();
+  if (!para) return;
+  const plata = (n) => "$ " + Math.round(n).toLocaleString("es-UY");
+  const hora = Utilities.formatDate(p.fecha, ss.getSpreadsheetTimeZone(), "dd/MM/yyyy HH:mm");
+  const lineas = [
+    "Llegó un pedido nuevo desde la web.",
+    "",
+    "Pedido N° " + p.codigo + " · " + hora,
+    "",
+    p.resumen,
+    "",
+    "Unidades: " + p.unidades,
+    "Subtotal: " + plata(p.subtotal),
+    p.descuento ? "Descuento: −" + plata(p.descuento) : null,
+    "Total: " + plata(p.total),
+    "",
+    "La clienta lo manda por WhatsApp con este mismo código.",
+    "Planilla: " + ss.getUrl(),
+  ].filter((x) => x !== null);
+  MailApp.sendEmail({
+    to: para,
+    subject: "Nuevo pedido " + p.codigo + " · " + plata(p.total) + " · ESSENCE by Karina",
+    body: lineas.join("\n"),
+    name: "ESSENCE by Karina",
+  });
+}
+
+/** Para probar el aviso: elegir "probarAviso" arriba y tocar Ejecutar. Manda un mail de ejemplo. */
+function probarAviso() {
+  avisarPorMail_(SpreadsheetApp.getActiveSpreadsheet(), {
+    codigo: "EJEMPLO", fecha: new Date(), resumen: "1 x Agua de rosas (125 ml)",
+    unidades: 1, subtotal: 220, descuento: 0, total: 220,
+  });
 }
 
 /** Última fila con código de pedido (columna B), sin contar fórmulas ni casillas vacías. */

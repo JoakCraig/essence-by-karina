@@ -17,3 +17,7 @@ Cuando una clienta toca **"Enviar pedido por WhatsApp"**, la web anota el pedido
 5. Copiar la **URL de la aplicación web** (termina en `/exec`) y pegarla en `PEDIDOS_URL` dentro de `js/config.js`.
 
 Si más adelante se cambia el código, hay que hacer *Implementar → Gestionar implementaciones → editar → Versión: nueva* para que la web use la versión nueva (la URL no cambia).
+
+## Aviso por mail
+
+Con cada pedido nuevo llega un mail con el código, los productos y el total. Por defecto va a la cuenta dueña de la planilla; para mandarlo a otros mails, escribirlos en `AVISO_EMAILS` al principio del código (separados por coma). Para probarlo, elegir la función **probarAviso** y tocar **Ejecutar**.
