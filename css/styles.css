@@ -228,7 +228,6 @@ main { max-width: 1180px; margin: 0 auto; padding: 8px 20px 80px; }
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   gap: 18px;
   padding: 22px 22px 18px;
   background: var(--blanco);
@@ -248,6 +247,8 @@ main { max-width: 1180px; margin: 0 auto; padding: 8px 20px 80px; }
   background: var(--borde);
 }
 .producto:has(.producto-img) .badge { z-index: 1; }
+/* La info ocupa el espacio libre: título y descripción quedan pegados a la foto y el pie (precio + botón) abajo */
+.producto-info { flex: 1; }
 .producto.agotado { opacity: 0.55; }
 .producto h3 { margin: 0 0 6px; font-family: var(--serif); font-weight: 600; font-size: 1.35rem; line-height: 1.2; padding-right: 60px; }
 .producto .desc { margin: 0 0 10px; font-size: 0.9rem; color: var(--texto-suave); }
