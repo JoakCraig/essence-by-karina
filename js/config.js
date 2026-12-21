@@ -21,7 +21,7 @@ window.ESSENCE_CONFIG = {
   CARPETA_IMAGENES: "img/productos/",
 
   // Instagram: "@usuario", "usuario" o el enlace del perfil. Si está vacío, los botones de Instagram no aparecen.
-  INSTAGRAM: "",
+  INSTAGRAM: "essence.bykarina",
 
   // Estadísticas de visitas gratis con GoatCounter (https://www.goatcounter.com):
   // crear la cuenta, elegir un código (ej: "essence-karina") y escribirlo acá.
