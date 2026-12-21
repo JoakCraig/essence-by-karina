@@ -39,34 +39,47 @@ function configurar() {
   detalle.getRange("A2:A").setNumberFormat("dd/mm/yyyy hh:mm");
   detalle.getRange("F2:G").setNumberFormat("$ #,##0");
 
-  // Fórmulas en sintaxis inglesa (con comas): Apps Script las traduce al idioma de la planilla.
+  // Las fórmulas se escriben con la sintaxis del idioma de la planilla: en español usa ";" entre
+  // argumentos y "\" entre columnas de {…}. sep_ detecta cuál corresponde.
   const resumen = ss.getSheetByName("Resumen") || ss.insertSheet("Resumen");
   resumen.clear();
+  const s = sep_(resumen);
+  const f = (txt) => txt.replace(/;/g, s.arg).replace(/\\/g, s.col);
   resumen.getRange("A1").setValue("Ventas por mes (pedidos concretados)").setFontWeight("bold");
-  resumen.getRange("A2").setFormula(
-    `=IFERROR(QUERY({ARRAYFORMULA(IF(Pedidos!A2:A="",,TEXT(Pedidos!A2:A,"yyyy-mm"))),Pedidos!G2:G,Pedidos!H2:H},` +
+  resumen.getRange("A2").setFormula(f(
+    `=IFERROR(QUERY({ARRAYFORMULA(IF(Pedidos!A2:A="";;TEXT(Pedidos!A2:A;"yyyy-mm")))\\Pedidos!G2:G\\Pedidos!H2:H};` +
     `"select Col1, count(Col1), sum(Col2) where Col3 = 'Concretado' group by Col1 order by Col1 desc ` +
-    `label Col1 'Mes', count(Col1) 'Pedidos', sum(Col2) 'Total vendido'",0),"Todavía no hay pedidos concretados")`
-  );
+    `label Col1 'Mes', count(Col1) 'Pedidos', sum(Col2) 'Total vendido'";0);"Todavía no hay pedidos concretados")`
+  ));
   resumen.getRange("E1").setValue("Productos más vendidos (pedidos concretados)").setFontWeight("bold");
   // Detalle!C:H → C=Producto, D=Presentación, E=Cantidad, F=Precio, G=Importe, H=Estado
-  resumen.getRange("E2").setFormula(
-    `=IFERROR(QUERY(Detalle!C2:H,"select C, sum(E), sum(G) where H = 'Concretado' group by C order by sum(E) desc ` +
-    `label C 'Producto', sum(E) 'Unidades', sum(G) 'Importe'",0),"Todavía no hay pedidos concretados")`
-  );
+  resumen.getRange("E2").setFormula(f(
+    `=IFERROR(QUERY(Detalle!C2:H;"select C, sum(E), sum(G) where H = 'Concretado' group by C order by sum(E) desc ` +
+    `label C 'Producto', sum(E) 'Unidades', sum(G) 'Importe'";0);"Todavía no hay pedidos concretados")`
+  ));
   resumen.getRange("C2:C").setNumberFormat("$ #,##0");
   resumen.getRange("G2:G").setNumberFormat("$ #,##0");
   resumen.setColumnWidth(1, 120);
   resumen.setColumnWidth(5, 260);
 
   // El estado del Detalle se toma del pedido, así Karina lo marca una sola vez (en Pedidos).
-  detalle.getRange("H2").setFormula(
-    '=ARRAYFORMULA(IF(B2:B="",,IFERROR(VLOOKUP(B2:B,{Pedidos!B2:B,Pedidos!H2:H},2,FALSE),"")))'
-  );
+  detalle.getRange("H2").setFormula(f(
+    '=ARRAYFORMULA(IF(B2:B="";;IFERROR(VLOOKUP(B2:B;{Pedidos!B2:B\\Pedidos!H2:H};2;FALSE);"")))'
+  ));
 
   const hoja1 = ss.getSheetByName("Hoja 1") || ss.getSheetByName("Sheet1");
   if (hoja1 && hoja1.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(hoja1);
   ss.setActiveSheet(pedidos);
+}
+
+/** Separadores de fórmula según el idioma de la planilla (prueba en una celda libre). */
+function sep_(hoja) {
+  const celda = hoja.getRange("Z1");
+  celda.setFormula("=SUM(1,2)");
+  SpreadsheetApp.flush();
+  const ingles = celda.getValue() === 3;
+  celda.clearContent();
+  return ingles ? { arg: ",", col: "," } : { arg: ";", col: "\\" };
 }
 
 function hoja_(ss, nombre, encabezados) {
