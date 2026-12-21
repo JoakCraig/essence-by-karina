@@ -19,7 +19,7 @@ window.ESSENCE_CONFIG = {
 
   // Registro de pedidos: enlace de la "aplicación web" de Apps Script de la planilla de pedidos
   // (ver pedidos/LEEME.md). Si está vacío, los pedidos solo van por WhatsApp, sin anotarse.
-  PEDIDOS_URL: "",
+  PEDIDOS_URL: "https://script.google.com/macros/s/AKfycbyCYaTqgWVYOgh_-Tod5nHZqmNVorAZx1cowZRNUxHHbfUBwCfsZGRfZ-sX2-xyGeg/exec",
 
   // Carpeta donde se guardan las fotos cuando en la columna "imagen" se escribe solo el nombre del archivo.
   CARPETA_IMAGENES: "img/productos/",
